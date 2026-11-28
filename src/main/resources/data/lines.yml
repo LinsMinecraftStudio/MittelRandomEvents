@@ -1,9 +1,11 @@
 # Starter event line shipped with MittelRandomEvents.
-# Runs every day at 20:00 server time (five-field Unix cron: minute hour day month weekday).
-# Change the cron, remove the line or replace the pool in-game with /mre gui.
+# It has no Cron expression, so nothing runs until you schedule it.
+# Enable a daily 20:00 run in-game with:
+#   /mre lines set starter_demo cron 0 20 * * *
+# (five-field Unix cron: minute hour day month weekday)
+# Try it once right now with: /mre lines run starter_demo
 
 starter_demo:
-  cron: "0 20 * * *"
   icon: CLOCK
   events:
     lucky_blessing:

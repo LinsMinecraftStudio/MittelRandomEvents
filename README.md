@@ -2,7 +2,7 @@
 
 **Make every minute on your server worth looking forward to.**
 
-**New here?** [Your First Event in Five Minutes](docs/MAKING_FIRST_EVENT.md) walks from a fresh installation to a scheduled event line.
+**New here?** [Your First Event in Five Minutes](docs/MAKING_FIRST_EVENT.md) walks from a fresh installation to a working event line.
 
 ## Links
 **GitHub**: <https://github.com/LinsMinecraftStudio/MittelRandomEvents>  

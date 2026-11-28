@@ -21,11 +21,11 @@ and one event line to `plugins/MittelRandomEvents/data/lines.yml`:
 | `lucky_blessing` | Picks 3 online players, plays a level-up sound, sends them a message and runs `give %player% minecraft:diamond 3` for each of them |
 | `server_announcement` | Shows a title and subtitle to everyone, plays a bell and broadcasts a message |
 | `storm_front` | Picks one world, makes it storm for 10 minutes, then restores the weather in its end actions |
-| `starter_demo` (line) | Runs once a day at 20:00 server time and picks one of the three events, or a quiet empty slot |
+| `starter_demo` (line) | Picks one of the three events, or a quiet empty slot. It ships without a Cron expression, so it does not run on its own |
 
-The events are enabled and the line is scheduled, so the starter pipeline runs without any setup.
-If you already had data files before updating, nothing is overwritten — use the GUI or copy the
-examples from this guide instead.
+The events are enabled, but the starter line is not scheduled: run it once to see the pipeline,
+then schedule it if you want it to repeat (both are shown below). If you already had data files
+before updating, nothing is overwritten — use the GUI or copy the examples from this guide instead.
 
 ## See it run right now
 
@@ -37,12 +37,31 @@ examples from this guide instead.
 check actions, conditions and permissions. To try a single event, add it to your own line or run the
 line several times until it is picked.
 
-To check scheduling separately:
+## Schedule starter_demo
+
+Setting a Cron expression schedules the line right away — no restart needed:
 
 ```
-/mre lines list
+/mre lines set starter_demo cron 0 20 * * *
+```
+
+`starter_demo` now runs every day at 20:00 server time and picks one event, or the empty slot.
+Check both the expression and the task state with:
+
+```
 /mre lines info starter_demo
 ```
+
+It reports `cron=0 20 * * *` and `running=true`; the line list in the GUI shows the same state. Pause
+and resume the schedule without losing the expression:
+
+```
+/mre lines stop starter_demo
+/mre lines start starter_demo
+```
+
+The line's **Cron Schedule** item in the GUI does the same; leave it blank to disable automatic
+execution.
 
 ## Build one with the GUI
 
@@ -69,8 +88,12 @@ Commands manage definitions; actions and conditions are edited in the GUI.
 /mre events create welcome_party <gold>Welcome Party
 /mre lines create welcome_line 0 20 * * *
 /mre lines add-event welcome_line welcome_party 1.0
+/mre lines start welcome_line
 /mre lines run welcome_line
 ```
+
+`create` stores the line but does not schedule it: `start` (or `/mre reload`) starts every line that
+has a Cron expression, and `run` executes the line once immediately.
 
 Cron uses the five-field Unix form: `minute hour day-of-month month day-of-week`. A few examples:
 
@@ -95,7 +118,6 @@ welcome_party:
     - type: players
       parameters:
         min: 1
-        max: 100
   start-actions:
     - type: broadcast
       parameters:
@@ -110,6 +132,10 @@ welcome_party:
   end-actions: []
 ```
 
+Conditions are checked before any action runs, so `players` and `worlds` see the initial selection:
+every online player and every loaded world. `select_players` and `select_worlds` narrow that
+selection for the actions that follow.
+
 Then attach it in `data/lines.yml`:
 
 ```yaml
@@ -121,6 +147,9 @@ welcome_line:
       kind: reference
       weight: 1.0
 ```
+
+A line with a Cron expression is scheduled the next time the plugin starts or reloads; leave `cron`
+out of the file to keep a line manual and use `/mre lines run` for single executions.
 
 Finally reload:
 
@@ -145,8 +174,8 @@ Finally reload:
 
 | Symptom | Check |
 |---|---|
-| `/mre lines run starter_demo` prints "no eligible event" | The event is disabled, or its conditions fail. Compare selected players/worlds with `players`, `server_online_players`, `world_time` conditions. |
-| Nothing happens at 20:00 | The line is not scheduled: `/mre lines info starter_demo`. A line needs a cron expression and `start`. |
+| `/mre lines run starter_demo` prints "no eligible event" | The event is disabled, or its conditions fail. Start with `players`, `server_online_players` and `world_time`. |
+| Nothing happens at 20:00 | `starter_demo` has no Cron expression until you set one, and a stopped line stays idle: `/mre lines info starter_demo` shows both. |
 | The same event keeps winning | Weights decide the role. Lower the event's weight or raise the others, including the empty slot. |
 | A broadcast is empty or shows `%placeholder%` | The placeholder needs PlaceholderAPI (or MiniPlaceholders) and a player context. |
 | An action reports a missing parameter | Open the event in the GUI; the action's parameter list shows what still needs a value. |

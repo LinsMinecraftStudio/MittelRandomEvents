@@ -3,3 +3,4 @@
 3. 新增 send_title、send_action_bar、set_time、teleport_players 动作
 4. 新增 world_time、weather、player_gamemode、player_health、world_difficulty 条件
 5. 内置示例事件与示例事件线，并补充首个事件指南
+6. 示例事件线默认不自动排程，指南说明如何启用
