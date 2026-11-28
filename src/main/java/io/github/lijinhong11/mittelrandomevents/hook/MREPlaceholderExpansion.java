@@ -8,11 +8,13 @@ import io.github.lijinhong11.mittelrandomevents.api.event.RandomEvent;
 import io.github.lijinhong11.mittelrandomevents.api.line.RandomEventLine;
 import org.jetbrains.annotations.NotNull;
 
-/** PlaceholderAPI and MiniPlaceholders expansion for MittelRandomEvents state. */
-public final class MittelRandomEventsExpansion extends UniversalPlaceholderExpansion {
+/**
+ * PlaceholderAPI and MiniPlaceholders expansion of MittelRandomEvents.
+ */
+public final class MREPlaceholderExpansion extends UniversalPlaceholderExpansion {
     private final MittelRandomEvents plugin;
 
-    public MittelRandomEventsExpansion(MittelRandomEvents plugin) {
+    public MREPlaceholderExpansion(MittelRandomEvents plugin) {
         this.plugin = plugin;
         registerPlaceholder(
                 "event_count",
