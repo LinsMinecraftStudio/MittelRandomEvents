@@ -2,14 +2,15 @@
 
 **Make every minute on your server worth looking forward to.**
 
+**New here?** [Your First Event in Five Minutes](docs/MAKING_FIRST_EVENT.md) walks from a fresh installation to a scheduled event line.
+
 ## Links
 **GitHub**: <https://github.com/LinsMinecraftStudio/MittelRandomEvents>  
+**Modrinth**: <https://modrinth.com/plugin/mittelrandomevents>
 **Discord**: <https://discord.gg/9YP2UaPZhE>
 
 **简体中文链接**: <https://www.minebbs.com/resources/mittelrandomevents-folia.18461/>  
 **QQ群**: 1107921027
-
-**New here?** [Your First Event in Five Minutes](docs/MAKING_FIRST_EVENT.md) walks from a fresh install to a scheduled event line.
 
 ## The Problem
 
