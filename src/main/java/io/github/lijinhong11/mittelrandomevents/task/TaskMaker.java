@@ -62,6 +62,7 @@ public class TaskMaker {
             EventContext context = contextSupplier.get();
             if (context != null) {
                 line.execute(context);
+                scheduleEventEnd(line, context);
             }
         });
     }
@@ -99,22 +100,29 @@ public class TaskMaker {
             EventContext context = contextSupplier.get();
             if (context != null) {
                 line.execute(context);
-                var event = line.currentEvent();
-                if (event != null && event.durationSeconds() > 0) {
-                    ScheduledTask endTask = Bukkit.getGlobalRegionScheduler()
-                            .runDelayed(
-                                    MittelRandomEvents.getInstance(),
-                                    end -> {
-                                        eventEndTasks.remove(end);
-                                        if (!closing && version == lifecycleVersion) {
-                                            line.finish(context);
-                                        }
-                                    },
-                                    event.durationSeconds() * 20L);
-                    eventEndTasks.add(endTask);
-                }
+                scheduleEventEnd(line, context);
             }
         });
+    }
+
+    /** Schedules the end actions of a started event that has a duration. */
+    private void scheduleEventEnd(RandomEventLine line, EventContext context) {
+        var event = line.currentEvent();
+        if (event == null || event.durationSeconds() <= 0) {
+            return;
+        }
+        long version = lifecycleVersion;
+        ScheduledTask endTask = Bukkit.getGlobalRegionScheduler()
+                .runDelayed(
+                        MittelRandomEvents.getInstance(),
+                        end -> {
+                            eventEndTasks.remove(end);
+                            if (!closing && version == lifecycleVersion) {
+                                line.finish(context);
+                            }
+                        },
+                        event.durationSeconds() * 20L);
+        eventEndTasks.add(endTask);
     }
 
     /**

@@ -3,6 +3,11 @@ package io.github.lijinhong11.mittelrandomevents.builtin;
 import io.github.lijinhong11.mittelrandomevents.api.event.EventCondition;
 import io.github.lijinhong11.mittelrandomevents.api.event.EventContext;
 import java.util.Map;
+import java.util.function.Predicate;
+import net.kyori.adventure.text.Component;
+import org.bukkit.command.CommandSender;
+import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Conditions backed by optional placeholder provider plugins.
@@ -70,10 +75,10 @@ public final class OptionalBuiltInEventCondition {
     }
 
     private static EventCondition configured(
-            String type, String placeholder, String expected, EventCondition delegate) {
+            String type, String placeholder, String expected, Predicate<EventContext> delegate) {
         return new EventCondition() {
             @Override
-            public String type() {
+            public @NonNull String type() {
                 return type;
             }
 
@@ -85,6 +90,16 @@ public final class OptionalBuiltInEventCondition {
             @Override
             public boolean test(EventContext context) {
                 return delegate.test(context);
+            }
+
+            @Override
+            public Component displayName(@Nullable CommandSender sender) {
+                return BuiltInLocalization.get(sender, "mre.condition." + type + ".name", type);
+            }
+
+            @Override
+            public Component description(@Nullable CommandSender sender) {
+                return BuiltInLocalization.get(sender, "mre.condition." + type + ".description", type);
             }
         };
     }

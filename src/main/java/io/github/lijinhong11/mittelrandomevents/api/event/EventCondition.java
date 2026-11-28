@@ -5,35 +5,49 @@ import java.util.List;
 import java.util.Map;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
+import org.bukkit.command.CommandSender;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A predicate that determines whether an event may be selected in a runtime context.
  *
  * <p>Conditions are evaluated by {@code RandomEventLine} before weight selection. A condition
  * should not execute the event or mutate unrelated server state.
+ *
+ * <p>Like {@link io.github.lijinhong11.mittelrandomevents.api.action.ActionType}, display
+ * components are resolved for a specific audience and may be overridden by implementations.
  */
-@FunctionalInterface
 public interface EventCondition {
     /**
-     * Returns the serialized condition type.
+     * Returns the serialized condition type, which also identifies this condition in
+     * {@code mre.condition.<type>.*} language entries.
      *
-     * @return the type, or {@code null} for a runtime-only condition
+     * <p>Every condition must provide its own non-null type so display text and serialization
+     * never fall back to a missing identifier.
+     *
+     * @return the non-null condition type
      */
-    default String type() {
-        return null;
+    @NotNull String type();
+
+    /**
+     * Returns the display name of this condition.
+     *
+     * <p>Text provided by an implementation is used as-is. The default implementation falls back
+     * to {@link #type()}.
+     *
+     * @param sender the audience, if relevant
+     * @return the non-null display name component
+     */
+    @NotNull default Component displayName(@Nullable CommandSender sender) {
+        return Component.text(type());
     }
 
     /**
-     * @return the direct display name component
-     */
-    default Component displayName() {
-        return Component.text(type() == null ? "condition" : type());
-    }
-
-    /**
+     * @param sender the audience, if relevant
      * @return the direct description component
      */
-    default Component description() {
+    default Component description(@Nullable CommandSender sender) {
         return Component.empty();
     }
 

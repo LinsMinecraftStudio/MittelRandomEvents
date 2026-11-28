@@ -1,11 +1,14 @@
 package io.github.lijinhong11.mittelrandomevents.api.action;
 
+import io.github.lijinhong11.mittelrandomevents.api.Localized;
 import io.github.lijinhong11.mittelrandomevents.api.event.EventContext;
 import java.util.Collection;
 import java.util.List;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
+import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Describes one executable action type.
@@ -23,13 +26,13 @@ import org.jetbrains.annotations.NotNull;
  * {@link EventContext#setSelectedPlayers(Collection)}, after which a following action
  * can use {@link EventContext#getSelectedPlayers()}.
  */
-public interface ActionType {
+public interface ActionType extends Localized {
     /**
      * Returns the unique identifier used to find this action type in the action type registry.
      *
      * @return the non-blank action type identifier
      */
-    String id();
+    @NotNull String id();
 
     /**
      * Executes one configured action.
@@ -47,16 +50,25 @@ public interface ActionType {
     @NotNull ActionResult execute(@NotNull EventAction action, @NotNull EventContext context);
 
     /**
-     * @return the display name component
+     * Returns the display name of this action type.
+     *
+     * <p>Text provided by an implementation is used as-is. The default implementation falls back
+     * to {@link #id()}.
+     *
+     * @param sender the audience, if relevant
+     * @return the non-null display name component
      */
-    default Component displayName() {
+    @NotNull default Component displayName(@Nullable CommandSender sender) {
         return Component.text(id());
     }
 
     /**
+     * Returns the description of this action type.
+     *
+     * @param sender
      * @return the description component
      */
-    default Component description() {
+    default Component description(@Nullable CommandSender sender) {
         return Component.empty();
     }
 

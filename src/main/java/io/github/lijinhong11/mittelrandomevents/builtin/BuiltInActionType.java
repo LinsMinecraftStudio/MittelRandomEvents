@@ -8,6 +8,7 @@ import io.github.lijinhong11.mittelrandomevents.api.action.ActionType;
 import io.github.lijinhong11.mittelrandomevents.api.action.EventAction;
 import io.github.lijinhong11.mittelrandomevents.api.event.EventContext;
 import io.github.lijinhong11.mittelrandomevents.utils.RegistryUtils;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -19,11 +20,15 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Registry;
 import org.bukkit.Sound;
 import org.bukkit.World;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
 /**
@@ -39,7 +44,7 @@ public enum BuiltInActionType implements ActionType {
      */
     SELECT_PLAYERS("select_players") {
         @Override
-        public ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
+        public @NonNull ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
             String permission = stringParameter(action, "permission", "", null);
             String worldName = stringParameter(action, "world", "", null);
 
@@ -60,7 +65,7 @@ public enum BuiltInActionType implements ActionType {
      */
     SELECT_WORLDS("select_worlds") {
         @Override
-        public ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
+        public @NonNull ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
             String worldName = stringParameter(action, "world", "", null);
             List<World> worlds = worldName.isBlank()
                     ? new ArrayList<>(Bukkit.getWorlds())
@@ -79,7 +84,7 @@ public enum BuiltInActionType implements ActionType {
      */
     CLEAR_PLAYERS("clear_players") {
         @Override
-        public ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
+        public @NonNull ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
             context.setSelectedPlayers(List.of());
             return ActionResult.success();
         }
@@ -90,7 +95,7 @@ public enum BuiltInActionType implements ActionType {
      */
     CLEAR_WORLDS("clear_worlds") {
         @Override
-        public ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
+        public @NonNull ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
             context.setSelectedWorlds(List.of());
             return ActionResult.success();
         }
@@ -99,7 +104,7 @@ public enum BuiltInActionType implements ActionType {
     /** Sends configured message text to the currently selected players. */
     MESSAGE_PLAYERS("message_players") {
         @Override
-        public ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
+        public @NonNull ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
             if (action.parameters().get("message") == null) {
                 return ActionResult.valueNotPresented("message");
             }
@@ -115,7 +120,7 @@ public enum BuiltInActionType implements ActionType {
     /** Broadcasts configured message text to the server. */
     BROADCAST("broadcast") {
         @Override
-        public ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
+        public @NonNull ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
             if (action.parameters().get("message") == null) {
                 return ActionResult.valueNotPresented("message");
             }
@@ -127,7 +132,7 @@ public enum BuiltInActionType implements ActionType {
     /** Executes a command as the console sender. */
     EXECUTE_CONSOLE_COMMAND("execute_console_command") {
         @Override
-        public ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
+        public @NonNull ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
             if (action.parameters().get("command") == null) {
                 return ActionResult.valueNotPresented("command");
             }
@@ -150,7 +155,7 @@ public enum BuiltInActionType implements ActionType {
     /** Executes a command once for every selected player. */
     EXECUTE_PLAYER_COMMAND("execute_player_command") {
         @Override
-        public ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
+        public @NonNull ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
             if (action.parameters().get("command") == null) {
                 return ActionResult.valueNotPresented("command");
             }
@@ -168,7 +173,7 @@ public enum BuiltInActionType implements ActionType {
     /** Heals every selected player by the configured amount. */
     HEAL_PLAYERS("heal_players") {
         @Override
-        public ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
+        public @NonNull ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
             if (action.parameters().get("amount") == null) {
                 return ActionResult.valueNotPresented("amount");
             }
@@ -185,7 +190,7 @@ public enum BuiltInActionType implements ActionType {
     /** Damages every selected player by the configured amount. */
     DAMAGE_PLAYERS("damage_players") {
         @Override
-        public ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
+        public @NonNull ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
             if (action.parameters().get("amount") == null) {
                 return ActionResult.valueNotPresented("amount");
             }
@@ -199,7 +204,7 @@ public enum BuiltInActionType implements ActionType {
     /** Clears the inventories of every selected player. */
     CLEAR_INVENTORIES("clear_inventories") {
         @Override
-        public ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
+        public @NonNull ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
             context.getSelectedPlayers()
                     .forEach(player -> onEntityAndWait(
                             player, selected -> selected.getInventory().clear()));
@@ -210,7 +215,7 @@ public enum BuiltInActionType implements ActionType {
     /** Plays a Bukkit sound at every selected player's location. */
     PLAY_SOUND("play_sound") {
         @Override
-        public ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
+        public @NonNull ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
             String soundName = stringParameter(action, "sound", "minecraft:block.note_block.pling", null);
             Sound sound = RegistryUtils.get(Registry.SOUND_EVENT, soundName);
             if (sound == null) {
@@ -228,7 +233,7 @@ public enum BuiltInActionType implements ActionType {
     /** Applies storm and thunder settings to every selected world. */
     SET_WEATHER("set_weather") {
         @Override
-        public ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
+        public @NonNull ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
             boolean storm = booleanParameter(action, "storm", false, null);
             boolean thunder = booleanParameter(action, "thunder", false, null);
             context.getSelectedWorlds().forEach(world -> {
@@ -242,7 +247,7 @@ public enum BuiltInActionType implements ActionType {
     /** Stops all actions after this action in the current event. */
     STOP_ACTIONS("stop_actions") {
         @Override
-        public ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
+        public @NonNull ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
             context.stop();
             return ActionResult.success();
         }
@@ -251,8 +256,100 @@ public enum BuiltInActionType implements ActionType {
     /** Skips the action immediately following this action. */
     SKIP_NEXT_ACTION("skip_next_action") {
         @Override
-        public ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
+        public @NonNull ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
             context.skipNext();
+            return ActionResult.success();
+        }
+    },
+
+    /** Shows a title and subtitle to every selected player. */
+    SEND_TITLE("send_title") {
+        @Override
+        public @NonNull ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
+            if (action.parameters().get("title") == null && action.parameters().get("subtitle") == null) {
+                return ActionResult.valueNotPresented("title");
+            }
+            int fadeIn = amountParameter(action, "fadeIn", 10);
+            int stay = amountParameter(action, "stay", 70);
+            int fadeOut = amountParameter(action, "fadeOut", 20);
+            context.getSelectedPlayers()
+                    .forEach(player -> onEntityAndWait(
+                            player,
+                            selected -> selected.showTitle(Title.title(
+                                    ComponentUtils.deserialize(stringParameter(action, "title", "", selected)),
+                                    ComponentUtils.deserialize(stringParameter(action, "subtitle", "", selected)),
+                                    Title.Times.times(
+                                            Duration.ofMillis(fadeIn * 50L),
+                                            Duration.ofMillis(stay * 50L),
+                                            Duration.ofMillis(fadeOut * 50L))))));
+            return ActionResult.success();
+        }
+    },
+
+    /** Shows text in the action bar of every selected player. */
+    SEND_ACTION_BAR("send_action_bar") {
+        @Override
+        public @NonNull ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
+            if (action.parameters().get("message") == null) {
+                return ActionResult.valueNotPresented("message");
+            }
+            context.getSelectedPlayers()
+                    .forEach(player -> onEntityAndWait(
+                            player,
+                            selected -> selected.sendActionBar(
+                                    ComponentUtils.deserialize(stringParameter(action, "message", "", selected)))));
+            return ActionResult.success();
+        }
+    },
+
+    /** Sets the time of every selected world. */
+    SET_TIME("set_time") {
+        @Override
+        public @NonNull ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
+            if (action.parameters().get("time") == null) {
+                return ActionResult.valueNotPresented("time");
+            }
+            int time = amountParameter(action, "time", 0);
+            if (time > 24000) {
+                return ActionResult.intRange("time", 0, 24000);
+            }
+            context.getSelectedWorlds().forEach(world -> world.setTime(time));
+            return ActionResult.success();
+        }
+    },
+
+    /** Teleports every selected player to the configured coordinates. */
+    TELEPORT_PLAYERS("teleport_players") {
+        @Override
+        public @NonNull ActionResult execute(@NonNull EventAction action, @NonNull EventContext context) {
+            if (action.parameters().get("x") == null) {
+                return ActionResult.valueNotPresented("x");
+            }
+            if (action.parameters().get("y") == null) {
+                return ActionResult.valueNotPresented("y");
+            }
+            if (action.parameters().get("z") == null) {
+                return ActionResult.valueNotPresented("z");
+            }
+            String worldName = stringParameter(action, "world", "", null);
+            World world = worldName.isBlank() ? null : Bukkit.getWorld(worldName);
+            if (world == null && !worldName.isBlank()) {
+                return ActionResult.invalidValue("world", worldName);
+            }
+            double x = doubleParameter(action, "x", 0.0D, null);
+            double y = doubleParameter(action, "y", 0.0D, null);
+            double z = doubleParameter(action, "z", 0.0D, null);
+            context.getSelectedPlayers()
+                    .forEach(player -> onEntityAndWait(player, selected -> {
+                        World target = world == null ? selected.getWorld() : world;
+                        selected.teleport(new Location(
+                                target,
+                                x,
+                                y,
+                                z,
+                                selected.getLocation().getYaw(),
+                                selected.getLocation().getPitch()));
+                    }));
             return ActionResult.success();
         }
     };
@@ -274,58 +371,22 @@ public enum BuiltInActionType implements ActionType {
      * @return the built-in action identifier
      */
     @Override
-    public String id() {
+    public @NonNull String id() {
         return id;
     }
 
     @Override
-    public Component displayName() {
-        return Component.text(displayNameText());
+    public Component displayName(@Nullable CommandSender sender) {
+        return localized(sender, "name");
     }
 
     @Override
-    public Component description() {
-        return Component.text(descriptionText());
+    public Component description(@Nullable CommandSender sender) {
+        return localized(sender, "description");
     }
 
-    private String displayNameText() {
-        return switch (this) {
-            case SELECT_PLAYERS -> "Select Players";
-            case SELECT_WORLDS -> "Select Worlds";
-            case CLEAR_PLAYERS -> "Clear Players";
-            case CLEAR_WORLDS -> "Clear Worlds";
-            case MESSAGE_PLAYERS -> "Message Players";
-            case BROADCAST -> "Broadcast";
-            case EXECUTE_CONSOLE_COMMAND -> "Console Command";
-            case EXECUTE_PLAYER_COMMAND -> "Player Command";
-            case HEAL_PLAYERS -> "Heal Players";
-            case DAMAGE_PLAYERS -> "Damage Players";
-            case CLEAR_INVENTORIES -> "Clear Inventories";
-            case PLAY_SOUND -> "Play Sound";
-            case SET_WEATHER -> "Set Weather";
-            case STOP_ACTIONS -> "Stop Actions";
-            case SKIP_NEXT_ACTION -> "Skip Next Action";
-        };
-    }
-
-    private String descriptionText() {
-        return switch (this) {
-            case SELECT_PLAYERS -> "Selects online players.";
-            case SELECT_WORLDS -> "Selects loaded worlds.";
-            case CLEAR_PLAYERS -> "Clears selected players.";
-            case CLEAR_WORLDS -> "Clears selected worlds.";
-            case MESSAGE_PLAYERS -> "Sends a message to selected players.";
-            case BROADCAST -> "Broadcasts a message to the server.";
-            case EXECUTE_CONSOLE_COMMAND -> "Executes a command as the console.";
-            case EXECUTE_PLAYER_COMMAND -> "Executes a command as selected players.";
-            case HEAL_PLAYERS -> "Heals selected players.";
-            case DAMAGE_PLAYERS -> "Damages selected players.";
-            case CLEAR_INVENTORIES -> "Clears selected player inventories.";
-            case PLAY_SOUND -> "Plays a sound for selected players.";
-            case SET_WEATHER -> "Changes weather in selected worlds.";
-            case STOP_ACTIONS -> "Stops the remaining actions in this event.";
-            case SKIP_NEXT_ACTION -> "Skips the next action in this event.";
-        };
+    private Component localized(@Nullable CommandSender sender, String key) {
+        return BuiltInLocalization.get(sender, "mre.action." + id + "." + key, id);
     }
 
     @Override
@@ -339,6 +400,10 @@ public enum BuiltInActionType implements ActionType {
             case HEAL_PLAYERS, DAMAGE_PLAYERS -> List.of("amount");
             case PLAY_SOUND -> List.of("sound", "volume", "pitch");
             case SET_WEATHER -> List.of("storm", "thunder");
+            case SEND_TITLE -> List.of("title", "subtitle", "fadeIn", "stay", "fadeOut");
+            case SEND_ACTION_BAR -> List.of("message");
+            case SET_TIME -> List.of("time");
+            case TELEPORT_PLAYERS -> List.of("world", "x", "y", "z");
             default -> List.of();
         };
     }
@@ -349,17 +414,21 @@ public enum BuiltInActionType implements ActionType {
     }
 
     private static int amountParameter(EventAction action) {
-        Object value = action.parameters().get("amount");
+        return amountParameter(action, "amount", 0);
+    }
+
+    private static int amountParameter(EventAction action, String key, int defaultValue) {
+        Object value = action.parameters().get(key);
         if (value instanceof Number number) {
             return Math.max(0, number.intValue());
         }
         if (value == null) {
-            return 0;
+            return defaultValue;
         }
         try {
             return Math.max(0, Integer.parseInt(StringUtils.parsePlaceholders(String.valueOf(value))));
         } catch (NumberFormatException ignored) {
-            return 0;
+            return defaultValue;
         }
     }
 

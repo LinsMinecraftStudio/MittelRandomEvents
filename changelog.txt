@@ -1,2 +1,5 @@
 1. 新增更新检查器
 2. 实现 ActionType#execute 需要返回 ActionResult
+3. 新增 send_title、send_action_bar、set_time、teleport_players 动作
+4. 新增 world_time、weather、player_gamemode、player_health、world_difficulty 条件
+5. 内置示例事件与示例事件线，并补充首个事件指南

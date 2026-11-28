@@ -1,9 +1,9 @@
 # Roadmap
 
-## Up Next: Make the First Event Easy
+## Done: Make the First Event Easy
 
-- [ ] **A small starter collection** — ready-to-use examples such as random rewards, server announcements, and temporary weather events.
-- [ ] **A short first-event guide** — walk from creating an event to triggering it, with a few screenshots and useful command/placeholder examples.
+- [x] **A small starter collection** — ready-to-use examples such as random rewards, server announcements, and temporary weather events. Shipped in `data/events.yml` and `data/lines.yml`.
+- [x] **A short first-event guide** — walk from creating an event to triggering it, with useful command/placeholder examples in [docs/FIRST_EVENT.md](docs/MAKING_FIRST_EVENT.md).
 
 ## Then: Make Events Easier to Build
 

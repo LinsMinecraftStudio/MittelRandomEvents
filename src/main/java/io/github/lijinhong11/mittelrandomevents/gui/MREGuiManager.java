@@ -29,7 +29,6 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-/** SuperMines-style navigation, paginated lists and management screens for MRE objects. */
 public final class MREGuiManager {
     private MREGuiManager() {}
 
@@ -476,7 +475,12 @@ public final class MREGuiManager {
                 BuiltInEventCondition.serverOnlinePlayers(0, Integer.MAX_VALUE),
                 BuiltInEventCondition.serverTpsAtLeast(0.0D),
                 BuiltInEventCondition.serverPluginEnabled("PluginName"),
-                BuiltInEventCondition.serverVersionContains("version"));
+                BuiltInEventCondition.serverVersionContains("version"),
+                BuiltInEventCondition.worldTime(0, 12000),
+                BuiltInEventCondition.weather(true),
+                BuiltInEventCondition.playerGamemode("survival"),
+                BuiltInEventCondition.playerHealth(0.0D, 20.0D),
+                BuiltInEventCondition.worldDifficulty("normal"));
     }
 
     private static void openConditionList(Player player, RandomEvent event) {
@@ -797,6 +801,8 @@ public final class MREGuiManager {
                 player,
                 key,
                 MessageReplacement.replace("%name%", ComponentUtils.serialize(conditionName(player, condition))),
+                MessageReplacement.replace(
+                        "%description%", ComponentUtils.serialize(conditionDescription(player, condition))),
                 MessageReplacement.replace("%type%", String.valueOf(condition.type())),
                 MessageReplacement.replace(
                         "%parameters%", condition.parameters().toString()));
@@ -820,23 +826,19 @@ public final class MREGuiManager {
     }
 
     private static Component actionName(Player player, ActionType type) {
-        return localizedOrDefault(player, "mre.action." + type.id() + ".name", type.displayName());
+        return type.displayName(player);
     }
 
     private static Component conditionName(Player player, EventCondition condition) {
-        String type = condition.type();
-        return type == null
-                ? condition.displayName()
-                : localizedOrDefault(player, "mre.condition." + type + ".name", condition.displayName());
+        return condition.displayName(player);
+    }
+
+    private static Component conditionDescription(Player player, EventCondition condition) {
+        return condition.description(player);
     }
 
     private static Component actionDescription(Player player, ActionType type) {
-        return localizedOrDefault(player, "mre.action." + type.id() + ".description", type.description());
-    }
-
-    private static Component localizedOrDefault(Player player, String key, Component fallback) {
-        String localized = plugin().getLanguageManager().getMsg(player, key);
-        return localized.equals(key) ? fallback : ComponentUtils.deserialize(localized);
+        return type.description(player);
     }
 
     private static Object scalar(String value) {

@@ -67,6 +67,18 @@ mre:
     skip_next_action:
       name: "Skip Next Action"
       description: "Skips the next action in this event"
+    send_title:
+      name: "Send Title"
+      description: "Shows a title and subtitle to selected players"
+    send_action_bar:
+      name: "Send Action Bar"
+      description: "Shows action bar text to selected players"
+    set_time:
+      name: "Set Time"
+      description: "Sets the time in selected worlds"
+    teleport_players:
+      name: "Teleport Players"
+      description: "Teleports selected players to coordinates"
   condition:
     players:
       name: "Player Count"
@@ -110,6 +122,30 @@ mre:
     any_of:
       name: "Any Condition"
       description: "Passes when at least one nested condition passes"
+    world_time:
+      name: "World Time"
+      description: "Checks the time of selected worlds"
+    weather:
+      name: "Weather"
+      description: "Checks the storm state of selected worlds"
+    player_gamemode:
+      name: "Player Game Mode"
+      description: "Checks the game mode of selected players"
+    player_health:
+      name: "Player Health"
+      description: "Checks the health of selected players"
+    world_difficulty:
+      name: "World Difficulty"
+      description: "Checks the difficulty of selected worlds"
+    placeholder_player_equals:
+      name: "Placeholder Equals (Player)"
+      description: "Matches a PlaceholderAPI value for a selected player"
+    placeholder_server_equals:
+      name: "Placeholder Equals (Server)"
+      description: "Matches a server-level PlaceholderAPI value"
+    mini_placeholder_player_equals:
+      name: "MiniPlaceholders Equals"
+      description: "Matches a MiniPlaceholder value for a selected player"
 command:
   about:
     - "<#D7B769>MittelRandomEvents"
@@ -316,6 +352,7 @@ gui:
     condition-template:
       name: "%name%"
       lore:
+        - "%description%"
         - "<gray>Type: <white>%type%"
         - "<gray>Parameters: <white>%parameters%"
     parameter:

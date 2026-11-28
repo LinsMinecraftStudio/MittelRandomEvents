@@ -1,0 +1,88 @@
+# Starter events shipped with MittelRandomEvents.
+# Edit, disable or delete them in-game with /mre gui.
+# Every field here is also written back by the plugin, so the GUI stays the source of truth.
+
+# Random reward: three selected players receive diamonds through a console command.
+lucky_blessing:
+  enabled: true
+  duration-seconds: 0
+  display-name: "<gold><bold>Lucky Blessing"
+  icon: DIAMOND
+  conditions:
+    - type: players
+      parameters:
+        min: 1
+        max: 100
+  start-actions:
+    - type: select_players
+      parameters:
+        amount: 3
+    - type: play_sound
+      parameters:
+        sound: "minecraft:entity.player.levelup"
+        volume: 1.0
+        pitch: 1.2
+    - type: message_players
+      parameters:
+        message: "<green>You feel lucky! Three diamonds appear in your inventory."
+    - type: execute_console_command
+      parameters:
+        command: "give %player% minecraft:diamond 3"
+        runForEachPlayer: true
+  end-actions: []
+
+# Server announcement: a title, a bell and a broadcast, without touching gameplay.
+server_announcement:
+  enabled: true
+  duration-seconds: 0
+  display-name: "<aqua><bold>World Announcement"
+  icon: BELL
+  conditions: []
+  start-actions:
+    - type: send_title
+      parameters:
+        title: "<gold>MittelRandomEvents"
+        subtitle: "<gray>The world is about to change..."
+        fadeIn: 10
+        stay: 60
+        fadeOut: 20
+    - type: play_sound
+      parameters:
+        sound: "minecraft:block.note_block.bell"
+        volume: 1.0
+        pitch: 1.0
+    - type: broadcast
+      parameters:
+        message: "<gray>[<gold>MRE<gray>] The world stirs... stay alert."
+  end-actions: []
+
+# Temporary weather: one random world storms for ten minutes, then the weather is restored.
+storm_front:
+  enabled: true
+  duration-seconds: 600
+  display-name: "<dark_aqua><bold>Storm Front"
+  icon: WATER_BUCKET
+  conditions:
+    - type: server_online_players
+      parameters:
+        min: 1
+        max: 100
+  start-actions:
+    - type: select_worlds
+      parameters:
+        amount: 1
+    - type: set_weather
+      parameters:
+        storm: true
+        thunder: true
+    - type: broadcast
+      parameters:
+        message: "<dark_aqua>A storm front rolls in for ten minutes."
+  end-actions:
+    - type: set_weather
+      parameters:
+        storm: false
+        thunder: false
+    - type: broadcast
+      parameters:
+        message: "<gray>The storm front has passed."

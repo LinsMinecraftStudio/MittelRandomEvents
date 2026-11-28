@@ -36,6 +36,13 @@ public final class BuiltInEventConditionLoader {
             case "server_plugin_disabled" -> BuiltInEventCondition.serverPluginDisabled(string(parameters, "name"));
             case "server_version_contains" -> BuiltInEventCondition.serverVersionContains(string(parameters, "value"));
             case "server_tps" -> BuiltInEventCondition.serverTpsAtLeast(decimal(parameters, "min", 0.0D));
+            case "world_time" ->
+                BuiltInEventCondition.worldTime(integer(parameters, "min", 0), integer(parameters, "max", 24000));
+            case "weather" -> BuiltInEventCondition.weather(bool(parameters, "storm", true));
+            case "player_gamemode" -> BuiltInEventCondition.playerGamemode(string(parameters, "mode"));
+            case "player_health" ->
+                BuiltInEventCondition.playerHealth(decimal(parameters, "min", 0.0D), decimal(parameters, "max", 20.0D));
+            case "world_difficulty" -> BuiltInEventCondition.worldDifficulty(string(parameters, "difficulty"));
             case "placeholder_player_equals" -> placeholderApi(parameters, false);
             case "placeholder_server_equals" -> placeholderApi(parameters, true);
             case "mini_placeholder_player_equals" -> miniPlaceholders(parameters);
@@ -80,5 +87,13 @@ public final class BuiltInEventConditionLoader {
     private static double decimal(Map<String, Object> parameters, String key, double defaultValue) {
         Object value = parameters.get(key);
         return value instanceof Number number ? number.doubleValue() : defaultValue;
+    }
+
+    private static boolean bool(Map<String, Object> parameters, String key, boolean defaultValue) {
+        Object value = parameters.get(key);
+        if (value instanceof Boolean bool) {
+            return bool;
+        }
+        return value == null ? defaultValue : Boolean.parseBoolean(String.valueOf(value));
     }
 }

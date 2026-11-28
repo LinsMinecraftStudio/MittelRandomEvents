@@ -9,6 +9,8 @@
 **简体中文链接**: <https://www.minebbs.com/resources/mittelrandomevents-folia.18461/>  
 **QQ群**: 1107921027
 
+**New here?** [Your First Event in Five Minutes](docs/MAKING_FIRST_EVENT.md) walks from a fresh install to a scheduled event line.
+
 ## The Problem
 
 You've built the map. You've designed the gameplay. You've configured the rewards. Players join, look around, and leave.
@@ -56,7 +58,8 @@ Random doesn't mean chaotic.
 |---|---|
 | Target Selection | Players / worlds (filter by permission, by world; shuffle; limit count) |
 | Effects | Heal / damage / clear inventory / play sound / change weather |
-| Messaging | Private message / server broadcast |
+| World | Set the time of selected worlds / teleport selected players |
+| Messaging | Private message / server broadcast / title and subtitle / action bar |
 | Commands | Console or player commands, with `%placeholder%` interpolation |
 | Flow Control | Stop remaining actions / skip the next action |
 
@@ -70,7 +73,7 @@ Actions run in order, and each one passes its result to the next. So you can cha
 
 ## Condition System
 
-11 built-in condition types: online player count, total players, world count, server TPS, server version, plugin state, player permissions, player name / world name matching, and more.
+19 built-in condition types: online player count, selected player / world count, server TPS, server version, plugin state, player permissions, player name / world name matching, world time, weather, game mode, health, difficulty, placeholder values, and more.
 
 Combine them with `all_of` / `any_of` / `not` logic gates to build arbitrarily complex rules.
 
@@ -187,6 +190,6 @@ You can make your server lively — or keep events restrained, rare, and mysteri
 
 ## What's Next? Help Shape It
 
-MRE is in its first-release stage. Next up: starter events, a short setup guide, and improvements based on real server feedback. See the [roadmap](ROADMAP.md) for the current priorities.
+MRE is in its first-release stage. The starter event collection and the [first-event guide](docs/MAKING_FIRST_EVENT.md) are in place; next are event/line copying and more expressive actions. See the [roadmap](ROADMAP.md) for the current priorities.
 
 Try an event, share a configuration, suggest an idea, improve a translation, or send a small fix — **you do not need to be a developer to help**. Join us through the GitHub and Discord links above, or QQ group **1107921027**, and tell us what you want your server to do next.

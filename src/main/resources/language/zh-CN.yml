@@ -204,6 +204,7 @@ gui:
     condition-template:
       name: "%name%"
       lore:
+        - "%description%"
         - "<gray>类型：<white>%type%"
         - "<gray>参数：<white>%parameters%"
     parameter:
@@ -328,6 +329,18 @@ mre:
     skip_next_action:
       name: "跳过下个动作"
       description: "跳过当前事件的下一个动作"
+    send_title:
+      name: "发送标题"
+      description: "向选中的玩家显示标题和副标题"
+    send_action_bar:
+      name: "发送动作栏消息"
+      description: "向选中的玩家显示动作栏文本"
+    set_time:
+      name: "设置时间"
+      description: "设置选中世界的时间"
+    teleport_players:
+      name: "传送玩家"
+      description: "将选中的玩家传送到指定坐标"
   condition:
     players:
       name: "玩家数量"
@@ -371,3 +384,27 @@ mre:
     any_of:
       name: "任一条件"
       description: "至少一个嵌套条件通过时成立"
+    world_time:
+      name: "世界时间"
+      description: "检查选中世界的时间"
+    weather:
+      name: "天气"
+      description: "检查选中世界的雷雨状态"
+    player_gamemode:
+      name: "玩家游戏模式"
+      description: "检查选中玩家的游戏模式"
+    player_health:
+      name: "玩家生命值"
+      description: "检查选中玩家的生命值"
+    world_difficulty:
+      name: "世界难度"
+      description: "检查选中世界的难度"
+    placeholder_player_equals:
+      name: "占位符匹配（玩家）"
+      description: "匹配选中玩家的 PlaceholderAPI 变量值"
+    placeholder_server_equals:
+      name: "占位符匹配（服务器）"
+      description: "匹配服务器级 PlaceholderAPI 变量值"
+    mini_placeholder_player_equals:
+      name: "MiniPlaceholders 匹配"
+      description: "匹配选中玩家的 MiniPlaceholder 变量值"

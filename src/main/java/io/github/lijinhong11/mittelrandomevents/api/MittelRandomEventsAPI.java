@@ -61,6 +61,15 @@ public final class MittelRandomEventsAPI {
     }
 
     /**
+     * Removes an externally registered action type.
+     *
+     * @param actionType the action type
+     */
+    public static void unregisterActionType(ActionType actionType) {
+        plugin().getEventManager().unregisterActionType(actionType.id());
+    }
+
+    /**
      * Registers an event for use by event lines.
      *
      * @param event the event to register

@@ -1,0 +1,21 @@
+# Starter event line shipped with MittelRandomEvents.
+# Runs every day at 20:00 server time (five-field Unix cron: minute hour day month weekday).
+# Change the cron, remove the line or replace the pool in-game with /mre gui.
+
+starter_demo:
+  cron: "0 20 * * *"
+  icon: CLOCK
+  events:
+    lucky_blessing:
+      kind: reference
+      weight: 1.0
+    server_announcement:
+      kind: reference
+      weight: 1.0
+    storm_front:
+      kind: reference
+      weight: 1.0
+    # An empty slot is part of the pool: half of the evenings stay quiet.
+    quiet_evening:
+      kind: empty
+      weight: 1.0

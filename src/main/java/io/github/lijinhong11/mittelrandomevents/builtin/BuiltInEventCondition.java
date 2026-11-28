@@ -5,9 +5,15 @@ import io.github.lijinhong11.mittelrandomevents.api.event.EventContext;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.function.Predicate;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
+import org.bukkit.command.CommandSender;
+import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Factory methods for conditions shipped with MittelRandomEvents.
@@ -254,6 +260,81 @@ public final class BuiltInEventCondition {
         return configured("not", parameters, context -> !condition.test(context));
     }
 
+    /**
+     * Creates a condition requiring a selected world to be within a time range in ticks.
+     *
+     * @param minimum minimum world time in ticks, inclusive
+     * @param maximum maximum world time in ticks, inclusive
+     * @return the world time condition
+     * @throws IllegalArgumentException if the range is invalid
+     */
+    public static EventCondition worldTime(int minimum, int maximum) {
+        validateRange(minimum, maximum, "time");
+        return configured(
+                "world_time", Map.of("min", minimum, "max", maximum), context -> context.getSelectedWorlds().stream()
+                        .anyMatch(world -> inRange((int) (world.getTime() % 24000L), minimum, maximum)));
+    }
+
+    /**
+     * Creates a condition requiring a selected world to have the given storm state.
+     *
+     * @param storm whether the world should be storming
+     * @return the weather condition
+     */
+    public static EventCondition weather(boolean storm) {
+        return configured("weather", Map.of("storm", storm), context -> context.getSelectedWorlds().stream()
+                .anyMatch(world -> world.hasStorm() == storm));
+    }
+
+    /**
+     * Creates a condition requiring a selected player to have the given game mode.
+     *
+     * @param mode the game mode name, for example {@code survival}
+     * @return the game mode condition
+     * @throws IllegalArgumentException if the mode is null or blank
+     */
+    public static EventCondition playerGamemode(String mode) {
+        requireText(mode, "Game mode");
+        String normalized = mode.toLowerCase(Locale.ROOT);
+        return configured(
+                "player_gamemode", Map.of("mode", normalized), context -> context.getSelectedPlayers().stream()
+                        .anyMatch(player -> player.getGameMode().name().equalsIgnoreCase(normalized)));
+    }
+
+    /**
+     * Creates a condition requiring a selected player's health to be within a range.
+     *
+     * @param minimum minimum health, inclusive
+     * @param maximum maximum health, inclusive
+     * @return the player health condition
+     * @throws IllegalArgumentException if the range is invalid
+     */
+    public static EventCondition playerHealth(double minimum, double maximum) {
+        if (!Double.isFinite(minimum) || !Double.isFinite(maximum) || minimum < 0.0D || minimum > maximum) {
+            throw new IllegalArgumentException("Invalid health range: " + minimum + "-" + maximum);
+        }
+        return configured(
+                "player_health",
+                Map.of("min", minimum, "max", maximum),
+                context -> context.getSelectedPlayers().stream()
+                        .anyMatch(player -> player.getHealth() >= minimum && player.getHealth() <= maximum));
+    }
+
+    /**
+     * Creates a condition requiring a selected world to have the given difficulty.
+     *
+     * @param difficulty the difficulty name, for example {@code normal}
+     * @return the world difficulty condition
+     * @throws IllegalArgumentException if the difficulty is null or blank
+     */
+    public static EventCondition worldDifficulty(String difficulty) {
+        requireText(difficulty, "Difficulty");
+        String normalized = difficulty.toLowerCase(Locale.ROOT);
+        return configured(
+                "world_difficulty", Map.of("difficulty", normalized), context -> context.getSelectedWorlds().stream()
+                        .anyMatch(world -> world.getDifficulty().name().equalsIgnoreCase(normalized)));
+    }
+
     private static void requireText(String value, String name) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(name + " must not be blank");
@@ -270,7 +351,8 @@ public final class BuiltInEventCondition {
         return value >= minimum && value <= maximum;
     }
 
-    private static EventCondition configured(String type, Map<String, Object> parameters, EventCondition delegate) {
+    private static EventCondition configured(
+            String type, Map<String, Object> parameters, Predicate<EventContext> delegate) {
         return new EventCondition() {
             @Override
             public boolean test(EventContext context) {
@@ -278,13 +360,23 @@ public final class BuiltInEventCondition {
             }
 
             @Override
-            public String type() {
+            public @NonNull String type() {
                 return type;
             }
 
             @Override
             public Map<String, Object> parameters() {
                 return parameters;
+            }
+
+            @Override
+            public Component displayName(@Nullable CommandSender sender) {
+                return BuiltInLocalization.get(sender, "mre.condition." + type + ".name", type);
+            }
+
+            @Override
+            public Component description(@Nullable CommandSender sender) {
+                return BuiltInLocalization.get(sender, "mre.condition." + type + ".description", type);
             }
         };
     }
@@ -294,7 +386,7 @@ public final class BuiltInEventCondition {
                 "conditions",
                 conditions.stream()
                         .map(condition -> {
-                            if (condition.type() == null || condition.type().isBlank()) {
+                            if (condition.type().isBlank()) {
                                 throw new IllegalArgumentException("Nested condition is not serializable");
                             }
                             Map<String, Object> values = new LinkedHashMap<>();
