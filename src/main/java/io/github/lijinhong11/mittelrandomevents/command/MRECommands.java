@@ -56,7 +56,6 @@ public final class MRECommands {
                         .executes(c -> {
                             MittelRandomEvents plugin = plugin();
                             plugin.getLanguageManager().reload();
-                            plugin.getTaskMaker().reload();
                             plugin.reloadData();
                             send(c.getSource().getSender(), "command.reload.success");
                             return Command.SINGLE_SUCCESS;

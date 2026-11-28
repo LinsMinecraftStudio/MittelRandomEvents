@@ -58,13 +58,7 @@ public class TaskMaker {
             return;
         }
 
-        cronTaskManager.schedule(line.id(), line.cron(), () -> {
-            EventContext context = contextSupplier.get();
-            if (context != null) {
-                line.execute(context);
-                scheduleEventEnd(line, context);
-            }
-        });
+        cronTaskManager.schedule(line.id(), line.cron(), () -> executeLine(line, contextSupplier));
     }
 
     /**
@@ -94,15 +88,26 @@ public class TaskMaker {
         }
         long version = lifecycleVersion;
         Bukkit.getGlobalRegionScheduler().run(MittelRandomEvents.getInstance(), task -> {
-            if (closing || version != lifecycleVersion) {
+            if (version != lifecycleVersion) {
                 return;
             }
-            EventContext context = contextSupplier.get();
-            if (context != null) {
-                line.execute(context);
-                scheduleEventEnd(line, context);
-            }
+            executeLine(line, contextSupplier);
         });
+    }
+
+    /**
+     * Executes a line once and schedules its end actions when a timed event starts.
+     *
+     * <p>A line that is still running its previous event only reports that event, so scheduling
+     * another end task for it would be redundant.
+     */
+    private void executeLine(RandomEventLine line, Supplier<? extends EventContext> contextSupplier) {
+        boolean idle = line.currentEvent() == null;
+        EventContext context = contextSupplier.get();
+        line.execute(context);
+        if (idle) {
+            scheduleEventEnd(line, context);
+        }
     }
 
     /** Schedules the end actions of a started event that has a duration. */
@@ -112,16 +117,20 @@ public class TaskMaker {
             return;
         }
         long version = lifecycleVersion;
+        // A scheduled tick delay can elapse as little as (delay - 1) full ticks, while finish()
+        // ignores a call before the line's wall-clock deadline. The extra tick makes the delay
+        // outlast that deadline instead of silently skipping the end actions.
+        long delayTicks = event.durationSeconds() * 20L + 1L;
         ScheduledTask endTask = Bukkit.getGlobalRegionScheduler()
                 .runDelayed(
                         MittelRandomEvents.getInstance(),
                         end -> {
                             eventEndTasks.remove(end);
-                            if (!closing && version == lifecycleVersion) {
+                            if (version == lifecycleVersion) {
                                 line.finish(context);
                             }
                         },
-                        event.durationSeconds() * 20L);
+                        delayTicks);
         eventEndTasks.add(endTask);
     }
 
@@ -152,13 +161,5 @@ public class TaskMaker {
         cronTaskManager.shutdown();
         eventEndTasks.forEach(ScheduledTask::cancel);
         eventEndTasks.clear();
-    }
-
-    /**
-     * Cancels all tasks and returns the task maker to a state where lines can be started again.
-     */
-    public void reload() {
-        close();
-        closing = false;
     }
 }
