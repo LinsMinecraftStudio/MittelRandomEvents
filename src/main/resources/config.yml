@@ -1,2 +1,13 @@
 detect-player-locale: true
 language: en-US
+
+# Check for a newer plugin version on startup.
+update-checker: true
+
+# Schedule every event line that has a Cron expression on startup and on /mre reload.
+# Set it to false to start lines yourself with /mre lines start.
+auto-start-lines: true
+
+# Print the execution summary to the console for Cron-triggered events.
+# /mre lines run always reports to the sender.
+log-cron-executions: true

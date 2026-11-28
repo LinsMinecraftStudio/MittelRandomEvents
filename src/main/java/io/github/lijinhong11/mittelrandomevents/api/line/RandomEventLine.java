@@ -271,16 +271,18 @@ public class RandomEventLine {
             context.resetExecutionControl();
             executeActions(currentEvent.endActions(), context);
             CommandSender executor = context.trialExecutor();
-            MittelRandomEvents.getInstance()
-                    .getLanguageManager()
-                    .sendMessages(
-                            executor == null ? Bukkit.getConsoleSender() : executor,
-                            "mre.event.execution.summary",
-                            MessageReplacement.replace("%line%", id),
-                            MessageReplacement.replace("%event%", currentEvent.id()),
-                            MessageReplacement.replace("%success%", String.valueOf(successfulActions)),
-                            MessageReplacement.replace("%failed%", String.valueOf(failedActions)),
-                            MessageReplacement.replace("%skipped%", String.valueOf(skippedActions)));
+            if (executor != null || MittelRandomEvents.getInstance().isLogCronExecutions()) {
+                MittelRandomEvents.getInstance()
+                        .getLanguageManager()
+                        .sendMessages(
+                                executor == null ? Bukkit.getConsoleSender() : executor,
+                                "mre.event.execution.summary",
+                                MessageReplacement.replace("%line%", id),
+                                MessageReplacement.replace("%event%", currentEvent.id()),
+                                MessageReplacement.replace("%success%", String.valueOf(successfulActions)),
+                                MessageReplacement.replace("%failed%", String.valueOf(failedActions)),
+                                MessageReplacement.replace("%skipped%", String.valueOf(skippedActions)));
+            }
         } finally {
             currentEvent = null;
             currentContext = null;

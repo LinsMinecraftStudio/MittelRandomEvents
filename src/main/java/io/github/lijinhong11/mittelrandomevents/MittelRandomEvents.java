@@ -53,6 +53,15 @@ public class MittelRandomEvents extends JavaPlugin {
     @Getter
     private MittelConfig pluginConfig;
 
+    @Getter
+    private boolean autoStartLines = true;
+
+    @Getter
+    private boolean logCronExecutions = true;
+
+    @Getter
+    private boolean updateChecker = true;
+
     @Override
     public void onLoad() {
         instance = this;
@@ -61,6 +70,7 @@ public class MittelRandomEvents extends JavaPlugin {
     @Override
     public void onEnable() {
         pluginConfig = MittelConfig.load(this, "config.yml");
+        loadSettings();
         languageManager = MittelLib.getInstance().getLanguageManager(this);
         taskMaker = new TaskMaker();
         eventManager = new DefaultRandomEventManager();
@@ -85,11 +95,13 @@ public class MittelRandomEvents extends JavaPlugin {
         fastStats.ready();
         new Metrics(this, 34430);
 
-        new SmartUpdateChecker(
-                this,
-                "82e9eaef-4663-46eb-b88c-74bf9315a522",
-                "TpFjOki0",
-                p -> languageManager.getMsgComponent(p, "update.notice"));
+        if (updateChecker) {
+            new SmartUpdateChecker(
+                    this,
+                    "82e9eaef-4663-46eb-b88c-74bf9315a522",
+                    "TpFjOki0",
+                    p -> languageManager.getMsgComponent(p, "update.notice"));
+        }
     }
 
     @Override
@@ -114,6 +126,8 @@ public class MittelRandomEvents extends JavaPlugin {
      * event objects.
      */
     public void reloadData() {
+        pluginConfig.reload();
+        loadSettings();
         taskMaker.close();
         eventDataManager.reloadData();
         lineDataManager.reloadData();
@@ -131,6 +145,15 @@ public class MittelRandomEvents extends JavaPlugin {
     }
 
     private void startLoadedLines() {
+        if (!autoStartLines) {
+            return;
+        }
         taskMaker.startLines(lineManager.lines(), () -> new DefaultEventContext(eventManager));
+    }
+
+    private void loadSettings() {
+        autoStartLines = pluginConfig.getBoolean("auto-start-lines", true);
+        logCronExecutions = pluginConfig.getBoolean("log-cron-executions", true);
+        updateChecker = pluginConfig.getBoolean("update-checker", true);
     }
 }
