@@ -209,6 +209,7 @@ command:
     info: "Line %id% cron=%cron% events=%events% running=%running%"
     exists: "Line already exists."
     no-cron: "Set a Cron expression for this line first."
+    cron-none: "none"
     create: "Created line %id%."
     delete: "Deleted line %id%."
     add-event:

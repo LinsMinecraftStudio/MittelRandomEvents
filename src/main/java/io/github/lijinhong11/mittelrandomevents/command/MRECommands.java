@@ -337,11 +337,15 @@ public final class MRECommands {
     private static int lineInfo(CommandContext<CommandSourceStack> c, String id) {
         RandomEventLine line = line(id);
         if (line == null) return missing(c.getSource().getSender(), "line");
+        CommandSender sender = c.getSource().getSender();
+        String cron = line.cron() == null
+                ? plugin().getLanguageManager().getMsg(sender, "command.lines.cron-none")
+                : line.cron();
         send(
-                c.getSource().getSender(),
+                sender,
                 "command.lines.info",
                 replacement("%id%", line.id()),
-                replacement("%cron%", String.valueOf(line.cron())),
+                replacement("%cron%", cron),
                 replacement("%events%", String.valueOf(line.events().size())),
                 replacement("%running%", String.valueOf(plugin().getTaskMaker().isRunning(id))));
         return Command.SINGLE_SUCCESS;

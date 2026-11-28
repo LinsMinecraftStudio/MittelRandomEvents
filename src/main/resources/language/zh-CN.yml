@@ -61,6 +61,7 @@ command:
     info: "事件线 %id% Cron=%cron% 事件数=%events% 运行中=%running%"
     exists: "事件线已存在。"
     no-cron: "请先为事件线设置 Cron 表达式。"
+    cron-none: "无"
     create: "已创建事件线 %id%。"
     delete: "已删除事件线 %id%。"
     add-event:
