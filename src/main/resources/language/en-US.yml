@@ -1,4 +1,6 @@
 mre:
+  line:
+    empty: "<gray>Nothing happens"
   event:
     execution:
       summary:
@@ -206,7 +208,7 @@ command:
       icon: "Updated event icon."
   lines:
     list: "Lines (%count%): %lines%"
-    info: "Line %id% cron=%cron% events=%events% running=%running%"
+    info: "Line %id% cron=%cron% events=%events% running=%running% empty=%empty% empty_weight=%empty_weight%"
     exists: "Line already exists."
     no-cron: "Set a Cron expression for this line first."
     cron-none: "none"
@@ -316,6 +318,16 @@ gui:
       name: "<gray>This action has no parameters."
       lore: []
   objects:
+    line-empty:
+      name: "<yellow>Empty Event"
+      lore:
+        - "<gray>Enabled: <white>%enabled%"
+        - "<gray>Weight: <white>%weight%"
+        - "<gray>Display name: <white>%name%"
+        - ""
+        - "<dark_gray>Left-click to toggle"
+        - "<dark_gray>Right-click to set the weight"
+        - "<dark_gray>Shift-click to set the display name"
     event:
       name: "%name%"
       lore:
@@ -393,6 +405,7 @@ gui:
       label: "Enter a line ID."
     cron-title: "Set Cron Schedule"
     cron-label: "Unix five-field expression (e.g. */5 * * * *); blank disables automatic execution"
+    empty-label: "Empty display name; leave blank to show the no-event text"
   actions:
     start-title: "<gold>Start Actions"
     end-title: "<gold>End Actions"

@@ -15,6 +15,7 @@ import java.util.Objects;
 import java.util.Optional;
 import lombok.Getter;
 import lombok.Setter;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
@@ -35,6 +36,10 @@ public class RandomEventLine {
     private String cron;
     private final List<RandomEvent> events;
     private final WeightedRandomMap<String> weights = new WeightedRandomMap<>();
+    private final RandomEvent emptyEvent;
+    private boolean emptyEnabled;
+    private double emptyWeight = 1.0D;
+    private Component emptyDisplayName;
     private RandomEvent currentEvent;
     private EventContext currentContext;
     private long currentEventEndsAtMillis;
@@ -60,6 +65,7 @@ public class RandomEventLine {
         }
 
         this.id = id;
+        this.emptyEvent = RandomEvent.empty(id + "-empty");
         this.events = new ArrayList<>(Objects.requireNonNull(events, "events"));
         for (RandomEvent event : this.events) {
             Objects.requireNonNull(event, "events must not contain null");
@@ -136,17 +142,89 @@ public class RandomEventLine {
     }
 
     /**
-     * Adds a weighted no-op event to this line.
+     * Returns the single no-op event owned by this line.
      *
-     * <p>The returned event participates in selection exactly like any other event. When it is
-     * selected, its empty action list makes the line perform no action.
+     * <p>The empty is created together with the line and never registered in the event registry,
+     * so it cannot be selected by another line. When it is selected, its empty action list makes
+     * the line perform no action.
      *
-     * @param id the ID used to identify the empty event
+     * @return the line-owned empty event
      */
-    public RandomEvent addEmptyEvent(String id) {
-        RandomEvent event = RandomEvent.empty(id);
-        addEvent(event);
-        return event;
+    public RandomEvent emptyEvent() {
+        return emptyEvent;
+    }
+
+    /**
+     * Checks whether the empty event takes part in this line's selection.
+     *
+     * @return {@code true} when the empty event is part of the line's event pool
+     */
+    public boolean isEmptyEnabled() {
+        return emptyEnabled;
+    }
+
+    /**
+     * Adds or removes the empty event from this line's event pool.
+     *
+     * @param emptyEnabled {@code true} to let the empty event compete with the other events
+     */
+    public void setEmptyEnabled(boolean emptyEnabled) {
+        this.emptyEnabled = emptyEnabled;
+    }
+
+    /**
+     * Returns the selection weight of the empty event in this line.
+     *
+     * @return the empty weight
+     */
+    public double emptyWeight() {
+        return emptyWeight;
+    }
+
+    /**
+     * Sets the selection weight of the empty event in this line.
+     *
+     * @param weight a finite, non-negative selection weight; zero disables the empty
+     * @throws IllegalArgumentException if the weight is invalid
+     */
+    public void setEmptyWeight(double weight) {
+        if (weight < 0.0D || !Double.isFinite(weight)) {
+            throw new IllegalArgumentException("Weight must be finite and non-negative");
+        }
+        this.emptyWeight = weight;
+    }
+
+    /**
+     * Returns the display name configured for this line's empty event.
+     *
+     * @return the configured display name, or {@code null} when the line uses the fallback text
+     */
+    public @Nullable Component emptyDisplayName() {
+        return emptyDisplayName;
+    }
+
+    /**
+     * Sets the display name used for this line's empty event.
+     *
+     * @param displayName the display name, or {@code null} to show the "nothing happens" text
+     */
+    public void setEmptyDisplayName(@Nullable Component displayName) {
+        this.emptyDisplayName = displayName;
+    }
+
+    /**
+     * Resolves the empty display name, falling back to the localized "nothing happens" text.
+     *
+     * @param sender the audience used to localize the fallback text, or {@code null} for console
+     * @return the display name shown to the audience
+     */
+    public Component emptyDisplayName(@Nullable CommandSender sender) {
+        if (emptyDisplayName != null) {
+            return emptyDisplayName;
+        }
+        return MittelRandomEvents.getInstance()
+                .getLanguageManager()
+                .getMsgComponent(sender == null ? Bukkit.getConsoleSender() : sender, "mre.line.empty");
     }
 
     /**
@@ -198,22 +276,25 @@ public class RandomEventLine {
      */
     public Optional<RandomEvent> select(EventContext context) {
         Objects.requireNonNull(context, "context");
-        List<RandomEvent> candidates = events.stream()
-                .filter(event -> event.isCompatible(context))
-                .filter(event -> weightOf(event) > 0.0D)
-                .toList();
+        WeightedRandomMap<String> candidates = new WeightedRandomMap<>();
+        for (RandomEvent event : events) {
+            double weight = weightOf(event);
+            if (weight > 0.0D && event.isCompatible(context)) {
+                candidates.put(event.id(), weight);
+            }
+        }
+        if (emptyEnabled && emptyWeight > 0.0D) {
+            candidates.put(emptyEvent.id(), emptyWeight);
+        }
         if (candidates.isEmpty()) {
             return Optional.empty();
         }
 
-        WeightedRandomMap<String> candidatesById = new WeightedRandomMap<>();
-        for (RandomEvent event : candidates) {
-            candidatesById.put(event.id(), weightOf(event));
+        String selectedId = candidates.randomOne();
+        if (selectedId.equals(emptyEvent.id())) {
+            return Optional.of(emptyEvent);
         }
-        String selectedId = candidatesById.randomOne();
-        return candidates.stream()
-                .filter(event -> event.id().equals(selectedId))
-                .findFirst();
+        return events.stream().filter(event -> event.id().equals(selectedId)).findFirst();
     }
 
     /**
@@ -315,10 +396,7 @@ public class RandomEventLine {
 
     private void execute(EventAction action, EventContext context) {
         // All actions receive this same context, allowing earlier actions to prepare later ones.
-        var actionType = context.manager()
-                .getActionType(action.type())
-                .orElseThrow(() -> new IllegalArgumentException("Unknown action type: " + action.type()));
-        ActionResult result = Objects.requireNonNull(actionType.execute(action, context), "action result");
+        ActionResult result = Objects.requireNonNull(action.type().execute(action, context), "action result");
         if (result.isSuccessful()) {
             successfulActions++;
         } else {

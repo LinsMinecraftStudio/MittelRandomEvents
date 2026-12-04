@@ -2,6 +2,7 @@ package io.github.lijinhong11.mittelrandomevents.api;
 
 import io.github.lijinhong11.mittelrandomevents.MittelRandomEvents;
 import io.github.lijinhong11.mittelrandomevents.api.action.ActionType;
+import io.github.lijinhong11.mittelrandomevents.api.condition.ConditionType;
 import io.github.lijinhong11.mittelrandomevents.api.event.EventContext;
 import io.github.lijinhong11.mittelrandomevents.api.event.RandomEvent;
 import io.github.lijinhong11.mittelrandomevents.api.line.RandomEventLine;
@@ -18,6 +19,7 @@ import java.util.function.Supplier;
  *
  * <pre>{@code
  * RandomEventsAPI.registerActionType(myAction);
+ * RandomEventsAPI.registerCondition(myCondition);
  * RandomEventsAPI.registerEvent(myEvent);
  * RandomEventsAPI.registerLine(myLine);
  * }</pre>
@@ -70,6 +72,47 @@ public final class MittelRandomEventsAPI {
     }
 
     /**
+     * Registers a condition type provided by another plugin.
+     *
+     * <p>Once registered, the type can be written as {@code type:} in the {@code conditions} of an
+     * event, an action or a line. The condition's parameters are persisted as written, so the type
+     * string and parameter keys must stay stable.
+     *
+     * @param conditionType the condition type to register
+     */
+    public static void registerCondition(ConditionType conditionType) {
+        plugin().getEventManager().registerCondition(conditionType);
+    }
+
+    /**
+     * Removes an externally registered condition type.
+     *
+     * @param type the condition type string
+     */
+    public static void unregisterCondition(String type) {
+        plugin().getEventManager().unregisterCondition(type);
+    }
+
+    /**
+     * Removes an externally registered condition type.
+     *
+     * @param conditionType the condition type
+     */
+    public static void unregisterCondition(ConditionType conditionType) {
+        unregisterCondition(conditionType.type());
+    }
+
+    /**
+     * Finds a condition type by its type string.
+     *
+     * @param type the condition type string
+     * @return the condition type when registered
+     */
+    public static Optional<ConditionType> getCondition(String type) {
+        return plugin().getEventManager().getCondition(type);
+    }
+
+    /**
      * Registers an event for use by event lines.
      *
      * @param event the event to register
@@ -95,7 +138,7 @@ public final class MittelRandomEventsAPI {
      * @param id the event identifier
      * @return the event when registered
      */
-    public static Optional<RandomEvent> event(String id) {
+    public static Optional<RandomEvent> getEvent(String id) {
         return plugin().getEventManager().get(id);
     }
 
@@ -142,7 +185,7 @@ public final class MittelRandomEventsAPI {
      * @param id the line identifier
      * @return the line when registered
      */
-    public static Optional<RandomEventLine> line(String id) {
+    public static Optional<RandomEventLine> getLine(String id) {
         return plugin().getLineManager().get(id);
     }
 

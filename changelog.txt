@@ -1,8 +1,3 @@
-1. 新增更新检查器
-2. 实现 ActionType#execute 需要返回 ActionResult
-3. 新增 send_title、send_action_bar、set_time、teleport_players 动作
-4. 新增 world_time、weather、player_gamemode、player_health、world_difficulty 条件
-5. 内置示例事件与示例事件线，并补充首个事件指南
-6. 示例事件线默认不自动排程，指南说明如何启用
-7. 修复持续事件的结束动作可能因调度提前一个 tick 而不再执行的问题
-8. 新增 config.yml 开关：自动排程、Cron 执行日志、更新检查
+1. 开放条件注册（registerCondition / getCondition），API 查询方法改名为 getEvent / getLine / getCondition
+2. 事件线改为自带唯一的 empty（可选 empty.weight 加入事件池），empty 不再作为事件条目
+3. 事件线 GUI 支持 empty 的启用/权重/显示名；/mre lines info 显示 empty 状态；empty 显示名为空时变量返回无事件文本

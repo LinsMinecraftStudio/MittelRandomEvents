@@ -1,7 +1,9 @@
 package io.github.lijinhong11.mittelrandomevents.api.event;
 
 import io.github.lijinhong11.mittelrandomevents.api.action.ActionType;
+import io.github.lijinhong11.mittelrandomevents.api.condition.ConditionType;
 import io.github.lijinhong11.mittelrandomevents.api.registry.ActionTypeRegistry;
+import io.github.lijinhong11.mittelrandomevents.api.registry.ConditionTypeRegistry;
 import io.github.lijinhong11.mittelrandomevents.api.registry.RandomEventRegistry;
 import java.util.Collection;
 import java.util.Optional;
@@ -26,6 +28,13 @@ public interface RandomEventManager {
      * @return the action type registry
      */
     ActionTypeRegistry actionTypesRegistry();
+
+    /**
+     * Returns the registry of externally provided condition types.
+     *
+     * @return the condition type registry
+     */
+    ConditionTypeRegistry conditionTypesRegistry();
 
     /**
      * Registers an event through the event registry.
@@ -77,4 +86,26 @@ public interface RandomEventManager {
      * @return the action type when registered
      */
     Optional<ActionType> getActionType(String id);
+
+    /**
+     * Registers an externally supplied condition type.
+     *
+     * @param conditionType the condition type to register
+     */
+    void registerCondition(ConditionType conditionType);
+
+    /**
+     * Removes a condition type by its type string.
+     *
+     * @param type the condition type string
+     */
+    void unregisterCondition(String type);
+
+    /**
+     * Finds a condition type by its type string.
+     *
+     * @param type the condition type string
+     * @return the condition type when registered
+     */
+    Optional<ConditionType> getCondition(String type);
 }

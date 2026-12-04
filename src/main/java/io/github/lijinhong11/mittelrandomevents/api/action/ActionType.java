@@ -65,7 +65,7 @@ public interface ActionType extends Localized {
     /**
      * Returns the description of this action type.
      *
-     * @param sender
+     * @param sender the audience, if relevant
      * @return the description component
      */
     default Component description(@Nullable CommandSender sender) {

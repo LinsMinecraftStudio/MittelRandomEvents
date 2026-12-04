@@ -148,6 +148,33 @@ welcome_line:
       weight: 1.0
 ```
 
+Every line owns at most one `empty` slot, and it only competes inside that line. Add an `empty`
+section to put it into the line's event pool:
+
+```yaml
+welcome_line:
+  empty:
+    enabled: true
+    weight: 1.0
+    display-name: "<gray>Nothing happens tonight"
+  events:
+    welcome_party:
+      kind: reference
+      weight: 1.0
+```
+
+With these weights the line does nothing half of the time. Leave the section out (or set
+`weight: 0`) to always run one of the events. Older files that still list an entry with
+`kind: empty` are converted to this line-level slot when they are loaded.
+
+`enabled` and `display-name` are optional: `enabled: false` keeps the slot out of the pool without
+losing its weight, and a blank `display-name` makes the empty show the localized
+`mre.line.empty` text ("Nothing happens") wherever it is named. On the line screen the
+**Empty Event** item toggles the slot with a left-click, sets its weight with a right-click and
+its display name with a shift-click. `/mre lines info <line>` reports `empty=` and `empty_weight=`,
+and `%mittelrandomevents_current_event_display_name_<line>%` returns the empty display name, or the
+no-event text while it is blank.
+
 A line with a Cron expression is scheduled the next time the plugin starts or reloads; leave `cron`
 out of the file to keep a line manual and use `/mre lines run` for single executions.
 

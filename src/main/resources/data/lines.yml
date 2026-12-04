@@ -7,6 +7,13 @@
 
 starter_demo:
   icon: CLOCK
+  # Optional quiet slot owned by this line: roughly one evening in four stays quiet.
+  # Remove this section (or set weight: 0) to always run one of the events.
+  # enabled and display-name are optional; a blank display-name shows the no-event text.
+  empty:
+    enabled: true
+    weight: 1.0
+    # display-name: "<gray>Nothing happens"
   events:
     lucky_blessing:
       kind: reference
@@ -16,8 +23,4 @@ starter_demo:
       weight: 1.0
     storm_front:
       kind: reference
-      weight: 1.0
-    # An empty slot is part of the pool: half of the evenings stay quiet.
-    quiet_evening:
-      kind: empty
       weight: 1.0

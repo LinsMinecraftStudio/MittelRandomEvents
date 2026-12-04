@@ -12,12 +12,12 @@ import io.github.lijinhong11.mittellib.utils.components.ComponentUtils;
 import io.github.lijinhong11.mittelrandomevents.MittelRandomEvents;
 import io.github.lijinhong11.mittelrandomevents.api.action.ActionType;
 import io.github.lijinhong11.mittelrandomevents.api.action.EventAction;
-import io.github.lijinhong11.mittelrandomevents.api.event.EventCondition;
+import io.github.lijinhong11.mittelrandomevents.api.condition.ConditionType;
+import io.github.lijinhong11.mittelrandomevents.api.condition.EventCondition;
+import io.github.lijinhong11.mittelrandomevents.api.event.ParameterContainer;
 import io.github.lijinhong11.mittelrandomevents.api.event.RandomEvent;
 import io.github.lijinhong11.mittelrandomevents.api.line.RandomEventLine;
-import io.github.lijinhong11.mittelrandomevents.builtin.BuiltInEventCondition;
 import io.github.lijinhong11.mittelrandomevents.builtin.DefaultEventContext;
-import io.github.lijinhong11.mittelrandomevents.data.EventConditionSerialization;
 import io.github.lijinhong11.mittelrandomevents.utils.Constants;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -249,6 +249,18 @@ public final class MREGuiManager {
                     openLineList(player);
                     return false;
                 }));
+        gui.putItem(slot(5, 5), ButtonItem.clickable(emptyItem(player, line), (g, e) -> {
+            if (e.getClick().isShiftClick()) {
+                renameEmpty(player, line);
+            } else if (e.getClick().isRightClick()) {
+                editEmptyWeight(player, line);
+            } else {
+                line.setEmptyEnabled(!line.isEmptyEnabled());
+                plugin().saveData();
+                openLineManagement(player, line);
+            }
+            return false;
+        }));
         putBack(gui, player, MREGuiManager::openLineList);
         gui.open(player);
     }
@@ -298,18 +310,13 @@ public final class MREGuiManager {
             return false;
         }));
         for (EventAction action : ending ? event.endActions() : event.actions()) {
-            ActionType type =
-                    plugin().getEventManager().getActionType(action.type()).orElse(null);
-            Material icon = type == null ? Material.BARRIER : type.icon();
-            Component name = type == null
-                    ? msg(player, "gui.common.unknown-type", MessageReplacement.replace("%value%", action.type()))
-                    : actionName(player, type);
+            ActionType type = action.type();
             ItemStack display = messagedItem(
-                    icon,
+                    type.icon(),
                     player,
                     "gui.objects.action",
-                    MessageReplacement.replace("%name%", ComponentUtils.serialize(name)),
-                    MessageReplacement.replace("%type%", action.type()),
+                    MessageReplacement.replace("%name%", ComponentUtils.serialize(actionName(player, type))),
+                    MessageReplacement.replace("%type%", type.id()),
                     MessageReplacement.replace(
                             "%parameters%", action.parameters().asMap().toString()));
             gui.addPageItem(ButtonItem.clickable(display, (g, e) -> {
@@ -318,7 +325,7 @@ public final class MREGuiManager {
                         plugin().saveData();
                     }
                     openActionList(player, event, ending);
-                } else if (type != null && (ending ? event.endActions() : event.actions()).contains(action)) {
+                } else if ((ending ? event.endActions() : event.actions()).contains(action)) {
                     openActionParameters(player, event, action, type, ending);
                 }
                 return false;
@@ -404,10 +411,11 @@ public final class MREGuiManager {
                 player,
                 "gui.conditions.chooser-title",
                 () -> openActionConditionList(player, event, action, type, ending));
-        for (EventCondition condition : conditionTemplates()) {
-            gui.addPageItem(
-                    ButtonItem.clickable(conditionItem(player, condition, "gui.objects.condition-template"), (g, e) -> {
-                        action.addCondition(condition);
+        for (ConditionType conditionType :
+                plugin().getEventManager().conditionTypesRegistry().values()) {
+            gui.addPageItem(ButtonItem.clickable(
+                    conditionItem(player, conditionType.template(), "gui.objects.condition-template"), (g, e) -> {
+                        action.addCondition(conditionType.template());
                         plugin().saveData();
                         openActionConditionList(player, event, action, type, ending);
                         return false;
@@ -427,35 +435,36 @@ public final class MREGuiManager {
             openActionConditionList(player, event, action, type, ending);
             return;
         }
+        ConditionType conditionType = condition.type();
         PaginatedChestGUI gui = paged(
                 player,
                 "gui.conditions.parameters-title",
                 () -> openActionConditionList(player, event, action, type, ending));
-        for (Map.Entry<String, Object> entry : condition.parameters().entrySet()) {
-            if (entry.getValue() instanceof Map<?, ?> || entry.getValue() instanceof Iterable<?>) continue;
+        if (conditionType.parameterNames().isEmpty()) {
+            gui.addPageItem(ButtonItem.unclickable(messagedItem(Material.PAPER, player, "gui.items.no-parameters")));
+        }
+        for (String parameter : conditionType.parameterNames()) {
+            Object current = condition.parameters().get(parameter);
             ItemStack display = messagedItem(
                     Material.WRITABLE_BOOK,
                     player,
                     "gui.objects.parameter",
-                    MessageReplacement.replace("%name%", entry.getKey()),
-                    MessageReplacement.replace("%value%", String.valueOf(entry.getValue())));
+                    MessageReplacement.replace("%name%", parameter),
+                    MessageReplacement.replace("%value%", current == null ? "" : String.valueOf(current)));
             gui.addPageItem(ButtonItem.clickable(display, (g, e) -> {
                 player.closeInventory();
                 TextInputDialog.create(
                                 msg(player, "gui.conditions.parameter-title"),
-                                msg(
-                                        player,
-                                        "gui.common.parameter",
-                                        MessageReplacement.replace("%value%", entry.getKey())),
+                                msg(player, "gui.common.parameter", MessageReplacement.replace("%value%", parameter)),
                                 value -> {
-                                    EventCondition updated = withConditionParameter(condition, entry.getKey(), value);
+                                    EventCondition updated = withConditionParameter(condition, parameter, value);
                                     action.removeCondition(condition);
                                     action.addCondition(updated);
                                     plugin().saveData();
                                     openActionConditionList(player, event, action, type, ending);
                                 },
                                 512,
-                                String.valueOf(entry.getValue()),
+                                current == null ? "" : String.valueOf(current),
                                 () -> openActionConditionParameters(player, event, action, type, condition, ending))
                         .show(player);
                 return false;
@@ -466,21 +475,6 @@ public final class MREGuiManager {
 
     private static boolean isConditionalAction(ActionType type) {
         return type.id().equals("stop_actions") || type.id().equals("skip_next_action");
-    }
-
-    private static List<EventCondition> conditionTemplates() {
-        return List.of(
-                BuiltInEventCondition.players(0, Integer.MAX_VALUE),
-                BuiltInEventCondition.worlds(0, Integer.MAX_VALUE),
-                BuiltInEventCondition.serverOnlinePlayers(0, Integer.MAX_VALUE),
-                BuiltInEventCondition.serverTpsAtLeast(0.0D),
-                BuiltInEventCondition.serverPluginEnabled("PluginName"),
-                BuiltInEventCondition.serverVersionContains("version"),
-                BuiltInEventCondition.worldTime(0, 12000),
-                BuiltInEventCondition.weather(true),
-                BuiltInEventCondition.playerGamemode("survival"),
-                BuiltInEventCondition.playerHealth(0.0D, 20.0D),
-                BuiltInEventCondition.worldDifficulty("normal"));
     }
 
     private static void openConditionList(Player player, RandomEvent event) {
@@ -509,10 +503,11 @@ public final class MREGuiManager {
 
     private static void openConditionChooser(Player player, RandomEvent event) {
         PaginatedChestGUI gui = paged(player, "gui.conditions.chooser-title", () -> openConditionList(player, event));
-        for (EventCondition condition : conditionTemplates()) {
-            gui.addPageItem(
-                    ButtonItem.clickable(conditionItem(player, condition, "gui.objects.condition-template"), (g, e) -> {
-                        event.addCondition(condition);
+        for (ConditionType conditionType :
+                plugin().getEventManager().conditionTypesRegistry().values()) {
+            gui.addPageItem(ButtonItem.clickable(
+                    conditionItem(player, conditionType.template(), "gui.objects.condition-template"), (g, e) -> {
+                        event.addCondition(conditionType.template());
                         plugin().saveData();
                         openConditionList(player, event);
                         return false;
@@ -523,32 +518,33 @@ public final class MREGuiManager {
 
     private static void openConditionParameters(Player player, RandomEvent event, int conditionIndex) {
         EventCondition condition = event.conditions().get(conditionIndex);
+        ConditionType conditionType = condition.type();
         PaginatedChestGUI gui =
                 paged(player, "gui.conditions.parameters-title", () -> openConditionList(player, event));
-        for (Map.Entry<String, Object> entry : condition.parameters().entrySet()) {
-            if (entry.getValue() instanceof Map<?, ?> || entry.getValue() instanceof Iterable<?>) continue;
+        if (conditionType.parameterNames().isEmpty()) {
+            gui.addPageItem(ButtonItem.unclickable(messagedItem(Material.PAPER, player, "gui.items.no-parameters")));
+        }
+        for (String parameter : conditionType.parameterNames()) {
+            Object current = condition.parameters().get(parameter);
             ItemStack display = messagedItem(
                     Material.WRITABLE_BOOK,
                     player,
                     "gui.objects.parameter",
-                    MessageReplacement.replace("%name%", entry.getKey()),
-                    MessageReplacement.replace("%value%", String.valueOf(entry.getValue())));
+                    MessageReplacement.replace("%name%", parameter),
+                    MessageReplacement.replace("%value%", current == null ? "" : String.valueOf(current)));
             gui.addPageItem(ButtonItem.clickable(display, (g, e) -> {
                 player.closeInventory();
                 TextInputDialog.create(
                                 msg(player, "gui.conditions.parameter-title"),
-                                msg(
-                                        player,
-                                        "gui.common.parameter",
-                                        MessageReplacement.replace("%value%", entry.getKey())),
+                                msg(player, "gui.common.parameter", MessageReplacement.replace("%value%", parameter)),
                                 value -> {
                                     event.setCondition(
-                                            conditionIndex, withConditionParameter(condition, entry.getKey(), value));
+                                            conditionIndex, withConditionParameter(condition, parameter, value));
                                     plugin().saveData();
                                     openConditionParameters(player, event, conditionIndex);
                                 },
                                 512,
-                                String.valueOf(entry.getValue()),
+                                current == null ? "" : String.valueOf(current),
                                 () -> openConditionParameters(player, event, conditionIndex))
                         .show(player);
                 return false;
@@ -558,12 +554,10 @@ public final class MREGuiManager {
     }
 
     private static EventCondition withConditionParameter(EventCondition condition, String key, String value) {
-        Map<String, Object> encoded = EventConditionSerialization.encode(condition);
         Map<String, Object> parameters =
-                new LinkedHashMap<>(EventConditionSerialization.stringMap(encoded.get("parameters")));
+                new LinkedHashMap<>(condition.parameters().asMap());
         parameters.put(key, scalar(value));
-        encoded.put("parameters", parameters);
-        return EventConditionSerialization.decode(encoded);
+        return new EventCondition(condition.type(), new ParameterContainer(parameters), condition.conditions());
     }
 
     private static void editInteger(
@@ -648,9 +642,9 @@ public final class MREGuiManager {
                     MessageReplacement.replace("%parameters%", String.join(", ", type.parameterNames())));
             gui.addPageItem(ButtonItem.clickable(display, (g, e) -> {
                 if (ending) {
-                    event.addEndAction(EventAction.of(type.id()));
+                    event.addEndAction(EventAction.of(type));
                 } else {
-                    event.addAction(EventAction.of(type.id()));
+                    event.addAction(EventAction.of(type));
                 }
                 plugin().saveData();
                 openActionList(player, event, ending);
@@ -701,6 +695,39 @@ public final class MREGuiManager {
             }));
         }
         gui.open(player);
+    }
+
+    private static void editEmptyWeight(Player player, RandomEventLine line) {
+        player.closeInventory();
+        FloatInputDialog.createWithDefaultStep(
+                        msg(player, "gui.line-events.weight-title"),
+                        msg(player, "gui.line-events.weight-label"),
+                        (float) line.emptyWeight(),
+                        0.1f,
+                        Float.MAX_VALUE,
+                        value -> {
+                            line.setEmptyWeight(value);
+                            plugin().saveData();
+                            openLineManagement(player, line);
+                        },
+                        () -> openLineManagement(player, line))
+                .show(player);
+    }
+
+    private static void renameEmpty(Player player, RandomEventLine line) {
+        player.closeInventory();
+        TextInputDialog.create(
+                        msg(player, "gui.common.rename-title"),
+                        msg(player, "gui.lines.empty-label"),
+                        value -> {
+                            line.setEmptyDisplayName(value.isBlank() ? null : ComponentUtils.deserialize(value));
+                            plugin().saveData();
+                            openLineManagement(player, line);
+                        },
+                        256,
+                        line.emptyDisplayName() == null ? "" : ComponentUtils.serialize(line.emptyDisplayName()),
+                        () -> openLineManagement(player, line))
+                .show(player);
     }
 
     private static void editWeight(Player player, RandomEventLine line, RandomEvent event) {
@@ -774,6 +801,16 @@ public final class MREGuiManager {
                         "%actions%", String.valueOf(event.actions().size())));
     }
 
+    private static ItemStack emptyItem(Player player, RandomEventLine line) {
+        return messagedItem(
+                Material.STRUCTURE_VOID,
+                player,
+                "gui.objects.line-empty",
+                MessageReplacement.replace("%enabled%", String.valueOf(line.isEmptyEnabled())),
+                MessageReplacement.replace("%weight%", String.valueOf(line.emptyWeight())),
+                MessageReplacement.replace("%name%", ComponentUtils.serialize(line.emptyDisplayName(player))));
+    }
+
     private static ItemStack objectItem(Player player, RandomEventLine line) {
         return namedItem(
                 line.getIcon(),
@@ -796,16 +833,17 @@ public final class MREGuiManager {
     }
 
     private static ItemStack conditionItem(Player player, EventCondition condition, String key) {
+        ConditionType conditionType = condition.type();
         return messagedItem(
-                condition.icon(),
+                conditionType.icon(),
                 player,
                 key,
-                MessageReplacement.replace("%name%", ComponentUtils.serialize(conditionName(player, condition))),
+                MessageReplacement.replace("%name%", ComponentUtils.serialize(conditionName(player, conditionType))),
                 MessageReplacement.replace(
-                        "%description%", ComponentUtils.serialize(conditionDescription(player, condition))),
-                MessageReplacement.replace("%type%", String.valueOf(condition.type())),
+                        "%description%", ComponentUtils.serialize(conditionDescription(player, conditionType))),
+                MessageReplacement.replace("%type%", conditionType.type()),
                 MessageReplacement.replace(
-                        "%parameters%", condition.parameters().toString()));
+                        "%parameters%", condition.parameters().asMap().toString()));
     }
 
     private static ItemStack messagedItem(Material material, Player player, String key) {
@@ -829,12 +867,12 @@ public final class MREGuiManager {
         return type.displayName(player);
     }
 
-    private static Component conditionName(Player player, EventCondition condition) {
-        return condition.displayName(player);
+    private static Component conditionName(Player player, ConditionType conditionType) {
+        return conditionType.displayName(player);
     }
 
-    private static Component conditionDescription(Player player, EventCondition condition) {
-        return condition.description(player);
+    private static Component conditionDescription(Player player, ConditionType conditionType) {
+        return conditionType.description(player);
     }
 
     private static Component actionDescription(Player player, ActionType type) {

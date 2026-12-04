@@ -376,7 +376,7 @@ public enum BuiltInActionType implements ActionType {
     }
 
     @Override
-    public Component displayName(@Nullable CommandSender sender) {
+    public @NonNull Component displayName(@Nullable CommandSender sender) {
         return localized(sender, "name");
     }
 

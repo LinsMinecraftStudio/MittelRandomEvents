@@ -18,6 +18,6 @@
 ## Community-Led Next Steps
 First priority in supported plugins:
 1. SuperMines
-2. 
+
 
 More plugin integrations and reusable community event setups are natural next steps. Share the plugin you use and the event you want to create; a concrete use case helps us choose a useful next addition.

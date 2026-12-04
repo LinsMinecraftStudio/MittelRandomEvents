@@ -7,6 +7,9 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * A definition that exposes display components directly to API consumers.
+ *
+ * <p>Every member is required: an implementation always provides its identifier, display name,
+ * description and GUI icon.
  */
 public interface Localized {
     /**
@@ -24,16 +27,12 @@ public interface Localized {
      * @param sender the audience, if relevant
      * @return the description
      */
-    default Component description(@Nullable CommandSender sender) {
-        return Component.empty();
-    }
+    Component description(@Nullable CommandSender sender);
 
     /**
      * Returns the material used as this definition's GUI icon.
      *
      * @return the GUI icon material
      */
-    default Material icon() {
-        return Material.PAPER;
-    }
+    Material icon();
 }

@@ -1,8 +1,9 @@
 package io.github.lijinhong11.mittelrandomevents.data;
 
 import io.github.lijinhong11.mittellib.utils.components.ComponentUtils;
+import io.github.lijinhong11.mittelrandomevents.api.action.ActionType;
 import io.github.lijinhong11.mittelrandomevents.api.action.EventAction;
-import io.github.lijinhong11.mittelrandomevents.api.event.EventCondition;
+import io.github.lijinhong11.mittelrandomevents.api.condition.EventCondition;
 import io.github.lijinhong11.mittelrandomevents.api.event.ParameterContainer;
 import io.github.lijinhong11.mittelrandomevents.api.event.RandomEvent;
 import io.github.lijinhong11.mittelrandomevents.api.event.RandomEventManager;
@@ -51,17 +52,20 @@ public final class RandomEventDataManager extends AbstractYamlDataManager<Random
         event.setIcon(material(section.getString("icon"), event.getIcon()));
         List<EventCondition> conditions = new ArrayList<>();
         for (Map<?, ?> rawCondition : section.getMapList("conditions")) {
-            conditions.add(EventConditionSerialization.decode(rawCondition));
+            conditions.add(ConditionSerialization.decode(rawCondition, eventManager));
         }
         event.setConditions(conditions);
         return event;
     }
 
-    private static List<EventAction> readActions(List<Map<?, ?>> rawActions) {
+    private List<EventAction> readActions(List<Map<?, ?>> rawActions) {
         List<EventAction> actions = new ArrayList<>();
         for (Map<?, ?> rawAction : rawActions) {
             Object rawType = rawAction.get("type");
             if (rawType == null) continue;
+            ActionType actionType =
+                    eventManager.getActionType(String.valueOf(rawType)).orElse(null);
+            if (actionType == null) continue;
             Map<String, Object> parameters = new LinkedHashMap<>();
             if (rawAction.get("parameters") instanceof Map<?, ?> map) {
                 map.forEach((key, value) -> parameters.put(String.valueOf(key), value));
@@ -70,11 +74,11 @@ public final class RandomEventDataManager extends AbstractYamlDataManager<Random
             if (rawAction.get("conditions") instanceof Iterable<?> rawConditions) {
                 for (Object rawCondition : rawConditions) {
                     if (rawCondition instanceof Map<?, ?> map) {
-                        actionConditions.add(EventConditionSerialization.decode(map));
+                        actionConditions.add(ConditionSerialization.decode(map, eventManager));
                     }
                 }
             }
-            actions.add(new EventAction(String.valueOf(rawType), new ParameterContainer(parameters), actionConditions));
+            actions.add(new EventAction(actionType, new ParameterContainer(parameters), actionConditions));
         }
         return actions;
     }
@@ -87,9 +91,7 @@ public final class RandomEventDataManager extends AbstractYamlDataManager<Random
         section.set("icon", event.getIcon().name());
         section.set(
                 "conditions",
-                event.conditions().stream()
-                        .map(EventConditionSerialization::encode)
-                        .toList());
+                event.conditions().stream().map(ConditionSerialization::encode).toList());
         section.set("start-actions", encodeActions(event.actions()));
         section.set("end-actions", encodeActions(event.endActions()));
     }
@@ -98,12 +100,12 @@ public final class RandomEventDataManager extends AbstractYamlDataManager<Random
         return actions.stream()
                 .map(action -> {
                     Map<String, Object> values = new LinkedHashMap<>();
-                    values.put("type", action.type());
+                    values.put("type", action.type().id());
                     values.put("parameters", action.parameters().asMap());
                     values.put(
                             "conditions",
                             action.conditions().stream()
-                                    .map(EventConditionSerialization::encode)
+                                    .map(ConditionSerialization::encode)
                                     .toList());
                     return values;
                 })

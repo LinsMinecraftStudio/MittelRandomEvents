@@ -347,7 +347,9 @@ public final class MRECommands {
                 replacement("%id%", line.id()),
                 replacement("%cron%", cron),
                 replacement("%events%", String.valueOf(line.events().size())),
-                replacement("%running%", String.valueOf(plugin().getTaskMaker().isRunning(id))));
+                replacement("%running%", String.valueOf(plugin().getTaskMaker().isRunning(id))),
+                replacement("%empty%", String.valueOf(line.isEmptyEnabled())),
+                replacement("%empty_weight%", String.valueOf(line.emptyWeight())));
         return Command.SINGLE_SUCCESS;
     }
 

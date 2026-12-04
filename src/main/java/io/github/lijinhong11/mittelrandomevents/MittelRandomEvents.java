@@ -11,6 +11,7 @@ import io.github.lijinhong11.mittelrandomevents.api.event.RandomEventManager;
 import io.github.lijinhong11.mittelrandomevents.api.line.DefaultRandomEventLineManager;
 import io.github.lijinhong11.mittelrandomevents.api.line.RandomEventLineManager;
 import io.github.lijinhong11.mittelrandomevents.builtin.BuiltInActionType;
+import io.github.lijinhong11.mittelrandomevents.builtin.BuiltInConditionType;
 import io.github.lijinhong11.mittelrandomevents.builtin.DefaultEventContext;
 import io.github.lijinhong11.mittelrandomevents.command.MRECommands;
 import io.github.lijinhong11.mittelrandomevents.data.RandomEventDataManager;
@@ -78,6 +79,9 @@ public class MittelRandomEvents extends JavaPlugin {
 
         for (BuiltInActionType actionType : BuiltInActionType.values()) {
             eventManager.registerActionType(actionType);
+        }
+        for (BuiltInConditionType conditionType : BuiltInConditionType.values()) {
+            eventManager.registerCondition(conditionType);
         }
 
         new MREPlaceholderExpansion(this).register();

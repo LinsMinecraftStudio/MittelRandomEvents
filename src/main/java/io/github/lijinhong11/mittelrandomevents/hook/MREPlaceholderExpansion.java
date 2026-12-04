@@ -6,6 +6,7 @@ import io.github.lijinhong11.mittellib.utils.components.ComponentUtils;
 import io.github.lijinhong11.mittelrandomevents.MittelRandomEvents;
 import io.github.lijinhong11.mittelrandomevents.api.event.RandomEvent;
 import io.github.lijinhong11.mittelrandomevents.api.line.RandomEventLine;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -56,9 +57,13 @@ public final class MREPlaceholderExpansion extends UniversalPlaceholderExpansion
         });
         registerPlaceholder("current_event_display_name", PlaceholderType.GLOBAL, (viewer, target, args) -> {
             RandomEventLine line = line(args);
-            return line == null || line.currentEvent() == null
-                    ? ""
-                    : ComponentUtils.serialize(line.currentEvent().getDisplayName());
+            if (line == null || line.currentEvent() == null) {
+                return "";
+            }
+            if (line.currentEvent().id().equals(line.emptyEvent().id())) {
+                return ComponentUtils.serialize(line.emptyDisplayName(viewer instanceof Player player ? player : null));
+            }
+            return ComponentUtils.serialize(line.currentEvent().getDisplayName());
         });
     }
 

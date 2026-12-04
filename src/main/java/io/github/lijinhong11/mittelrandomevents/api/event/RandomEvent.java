@@ -4,6 +4,7 @@ import io.github.lijinhong11.mittellib.utils.components.ComponentUtils;
 import io.github.lijinhong11.mittelrandomevents.api.Localized;
 import io.github.lijinhong11.mittelrandomevents.api.action.ActionType;
 import io.github.lijinhong11.mittelrandomevents.api.action.EventAction;
+import io.github.lijinhong11.mittelrandomevents.api.condition.EventCondition;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -119,6 +120,11 @@ public class RandomEvent implements Localized {
     }
 
     @Override
+    public Component description(CommandSender sender) {
+        return Component.empty();
+    }
+
+    @Override
     public Material icon() {
         return icon;
     }
@@ -212,13 +218,7 @@ public class RandomEvent implements Localized {
      * @throws NullPointerException if the collection or one of its conditions is null
      */
     public void setConditions(Collection<EventCondition> conditions) {
-        List<EventCondition> copied = List.copyOf(conditions);
-        for (EventCondition condition : copied) {
-            if (condition.type() == null || condition.type().isBlank()) {
-                throw new IllegalArgumentException("Event conditions must be serializable");
-            }
-        }
-        this.conditions = copied;
+        this.conditions = List.copyOf(conditions);
     }
 
     /**

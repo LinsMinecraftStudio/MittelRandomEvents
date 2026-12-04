@@ -33,7 +33,7 @@ Most random-event plugins on the market do one of two things: broadcast a schedu
 MRE is built on two core concepts:
 
 - **Event** — *what happens.* A sequence of actions, with optional conditions, weight, and duration.
-- **Event Line** — *when it happens.* Runs on a fixed interval or a Cron schedule, then picks a weighted event from its pool.
+- **Event Line** — *when it happens.* Runs on a Cron schedule, then picks a weighted event from its pool.
 
 Natural disasters, blessings, dungeon invasions, traveling merchants, random bosses, world mutations — if you can imagine it, you can slot it in.
 
@@ -41,14 +41,13 @@ In short: your server gets its own **fate system**.
 
 ## Timing, Your Way
 
-- **Fixed interval** — every 30 seconds, every 5 minutes, whatever you need
 - **Cron expressions** — 3 AM, Friday 8:30 PM, every day at noon — down to the minute
 - **Manual trigger** — for testing or on-the-fly events, one click
 
 ## Random, But Sensible
 
 - Each event has its **own weight** within a line — higher weight, more frequent
-- **Empty event slots** are supported — "nothing happens" can be part of the pool
+- Each line can carry **one optional empty slot** — "nothing happens" can be part of the pool
 - **Condition filtering** runs before selection — ineligible events don't even roll
 
 Random doesn't mean chaotic.
@@ -94,7 +93,7 @@ Limited-time events, phased encounters, boss arrivals — events have a full lif
 
 Everything is configurable in-game:
 
-A main menu leads into paginated lists for events and event lines. Create, rename, change icons, enable/disable, delete. Visually compose actions and conditions inside events; visually set weights, intervals, Cron schedules, and durations inside event lines. Start, stop, and trigger instantly.
+A main menu leads into paginated lists for events and event lines. Create, rename, change icons, enable/disable, delete. Visually compose actions and conditions inside events; visually set weights, Cron schedules, and durations inside event lines. Start, stop, and trigger instantly.
 
 Don't want to write YAML? You don't have to. The entire pipeline can be clicked together.
 
@@ -163,13 +162,16 @@ Action parameters override context parameters with the same key; injected per-pl
 
 ## For Developers: Three Lines of Code
 
-MRE exposes a stable integration API. Other plugins can register their own action types, events, and event lines:
+MRE exposes a stable integration API. Other plugins can register their own action types, condition types, events, and event lines:
 
 ```java
-MittelRandomEventsAPI.registerActionType(myAction); // register a custom action
-MittelRandomEventsAPI.registerEvent(myEvent);       // register a custom event
-MittelRandomEventsAPI.registerLine(myLine);         // register and schedule immediately
+MittelRandomEventsAPI.registerActionType(myAction);     // register a custom action
+MittelRandomEventsAPI.registerCondition(myCondition);   // register a custom condition type
+MittelRandomEventsAPI.registerEvent(myEvent);           // register a custom event
+MittelRandomEventsAPI.registerLine(myLine);             // register and schedule immediately
 ```
+
+A registered condition type is used as `type:` under `conditions:` in `events.yml`; its parameters go under `parameters:` and the condition decides how to read them.
 
 Custom contexts, custom actions, deep integration.
 
