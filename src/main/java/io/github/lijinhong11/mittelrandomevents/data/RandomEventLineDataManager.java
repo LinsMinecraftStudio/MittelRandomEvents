@@ -1,6 +1,7 @@
 package io.github.lijinhong11.mittelrandomevents.data;
 
 import io.github.lijinhong11.mittellib.utils.components.ComponentUtils;
+import io.github.lijinhong11.mittelrandomevents.MittelRandomEvents;
 import io.github.lijinhong11.mittelrandomevents.api.event.RandomEvent;
 import io.github.lijinhong11.mittelrandomevents.api.event.RandomEventManager;
 import io.github.lijinhong11.mittelrandomevents.api.line.RandomEventLine;
@@ -21,6 +22,8 @@ import org.bukkit.configuration.ConfigurationSection;
 public final class RandomEventLineDataManager extends AbstractYamlDataManager<RandomEventLine> {
     private final RandomEventManager eventManager;
     private final RandomEventLineManager lineManager;
+
+    private final Map<String, Map<String, Object>> reservedEvents = new LinkedHashMap<>();
 
     public RandomEventLineDataManager(RandomEventManager eventManager, RandomEventLineManager lineManager) {
         super("data/lines.yml");
@@ -44,6 +47,7 @@ public final class RandomEventLineDataManager extends AbstractYamlDataManager<Ra
         ConfigurationSection eventSection = section.getConfigurationSection("events");
         if (eventSection != null) {
             for (String eventId : eventSection.getKeys(false)) {
+                Object rawEntry = rawEntry(eventSection, eventId);
                 double weight = eventSection.getDouble(eventId, 1.0D);
                 if (eventSection.isConfigurationSection(eventId)) {
                     ConfigurationSection eventEntry = eventSection.getConfigurationSection(eventId);
@@ -57,11 +61,18 @@ public final class RandomEventLineDataManager extends AbstractYamlDataManager<Ra
                         weight = eventEntry.getDouble("weight", 1.0D);
                     }
                 }
-                double entryWeight = weight;
-                eventManager.get(eventId).ifPresent(event -> {
-                    events.add(event);
-                    configuredWeights.put(eventId, entryWeight);
-                });
+                RandomEvent event = eventManager.get(eventId).orElse(null);
+                if (event == null) {
+                    MittelRandomEvents.getInstance()
+                            .getLogger()
+                            .warning("Skipping unknown event '" + eventId + "' in line " + section.getName());
+                    reservedEvents
+                            .computeIfAbsent(section.getName(), key -> new LinkedHashMap<>())
+                            .put(eventId, rawEntry);
+                    continue;
+                }
+                events.add(event);
+                configuredWeights.put(eventId, weight);
             }
         }
         RandomEventLine line = new RandomEventLine(section.getName(), events);
@@ -106,6 +117,19 @@ public final class RandomEventLineDataManager extends AbstractYamlDataManager<Ra
             entry.set("kind", "reference");
             entry.set("weight", line.weightOf(event));
         }
+        reservedEvents.getOrDefault(line.id(), Map.of()).forEach(events::set);
+    }
+
+    private static Object rawEntry(ConfigurationSection events, String eventId) {
+        if (events.isConfigurationSection(eventId)) {
+            ConfigurationSection entry = events.getConfigurationSection(eventId);
+            Map<String, Object> values = new LinkedHashMap<>();
+            if (entry != null) {
+                values.putAll(entry.getValues(false));
+            }
+            return values;
+        }
+        return events.get(eventId);
     }
 
     private static boolean isLegacyEmpty(ConfigurationSection entry) {
@@ -122,6 +146,7 @@ public final class RandomEventLineDataManager extends AbstractYamlDataManager<Ra
 
     @Override
     public void reloadData() {
+        reservedEvents.clear();
         lineManager.clear();
         reloadConfiguration();
         loadData();
@@ -136,6 +161,9 @@ public final class RandomEventLineDataManager extends AbstractYamlDataManager<Ra
         clearConfiguration();
         for (RandomEventLine line : lineManager.lines()) write(line.id(), line);
         saveConfiguration();
+        reservedEvents
+                .keySet()
+                .retainAll(lineManager.lines().stream().map(RandomEventLine::id).toList());
     }
 
     private static Material material(String value, Material fallback) {

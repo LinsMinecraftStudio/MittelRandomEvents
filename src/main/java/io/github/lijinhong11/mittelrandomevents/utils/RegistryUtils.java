@@ -6,7 +6,9 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.jetbrains.annotations.Nullable;
 
-/** Helpers for resolving Bukkit registry-backed values from configuration strings. */
+/**
+ * Helpers for resolving Bukkit registry-backed values from configuration strings.
+ */
 public final class RegistryUtils {
     private RegistryUtils() {}
 

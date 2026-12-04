@@ -1,5 +1,6 @@
 package io.github.lijinhong11.mittelrandomevents.data;
 
+import io.github.lijinhong11.mittelrandomevents.MittelRandomEvents;
 import io.github.lijinhong11.mittelrandomevents.api.condition.ConditionType;
 import io.github.lijinhong11.mittelrandomevents.api.condition.EventCondition;
 import io.github.lijinhong11.mittelrandomevents.api.event.ParameterContainer;
@@ -8,6 +9,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /** Bidirectional map codec for persisted event conditions. */
 public final class ConditionSerialization {
@@ -16,23 +18,29 @@ public final class ConditionSerialization {
     /**
      * Decodes one condition map from {@code events.yml}.
      *
+     * <p>A missing or unregistered condition type is skipped with a warning, matching how unknown
+     * action types are handled, so one malformed entry cannot abort the whole file.
+     *
      * @param values the persisted condition map
      * @param manager the manager used to resolve the condition type
-     * @return the decoded condition
-     * @throws IllegalArgumentException if the condition type is missing, blank or not registered
+     * @return the decoded condition, or empty when the type is missing or not registered
      */
-    public static EventCondition decode(Map<?, ?> values, RandomEventManager manager) {
+    public static Optional<EventCondition> decode(Map<?, ?> values, RandomEventManager manager) {
         Object rawType = values.get("type");
-        if (rawType == null || String.valueOf(rawType).isBlank()) {
-            throw new IllegalArgumentException("Condition type must not be blank");
+        String type = rawType == null ? "" : String.valueOf(rawType).trim();
+        if (type.isEmpty()) {
+            warn("Skipping condition without a type");
+            return Optional.empty();
         }
-        String type = String.valueOf(rawType);
-        ConditionType conditionType = manager.getCondition(type)
-                .orElseThrow(() -> new IllegalArgumentException("Unknown condition type: " + type));
-        return new EventCondition(
-                conditionType,
+        Optional<ConditionType> conditionType = manager.getCondition(type);
+        if (conditionType.isEmpty()) {
+            warn("Skipping condition with unknown type: " + type);
+            return Optional.empty();
+        }
+        return Optional.of(new EventCondition(
+                conditionType.get(),
                 new ParameterContainer(stringMap(values.get("parameters"))),
-                decodeChildren(values.get("conditions"), manager));
+                decodeChildren(values.get("conditions"), manager)));
     }
 
     /**
@@ -66,10 +74,14 @@ public final class ConditionSerialization {
         if (rawConditions instanceof Iterable<?> iterable) {
             for (Object value : iterable) {
                 if (value instanceof Map<?, ?> map) {
-                    conditions.add(decode(map, manager));
+                    decode(map, manager).ifPresent(conditions::add);
                 }
             }
         }
         return conditions;
+    }
+
+    private static void warn(String message) {
+        MittelRandomEvents.getInstance().getLogger().warning(message);
     }
 }

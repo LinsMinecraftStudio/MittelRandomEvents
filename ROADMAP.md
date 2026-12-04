@@ -16,8 +16,4 @@
 7. **A full action and condition reference** — a docs page built from the registered definitions (name, description, parameters), so the README tables are no longer the only source.
 
 ## Community-Led Next Steps
-First priority in supported plugins:
-1. SuperMines
-
-
 More plugin integrations and reusable community event setups are natural next steps. Share the plugin you use and the event you want to create; a concrete use case helps us choose a useful next addition.
