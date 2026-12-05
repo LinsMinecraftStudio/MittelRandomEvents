@@ -1,7 +1,8 @@
 package io.github.lijinhong11.mittelrandomevents;
 
 import dev.faststats.ErrorTracker;
-import dev.faststats.bukkit.BukkitContext;
+import dev.faststats.FastStatsContext;
+import dev.faststats.bukkit.FastStatsBukkit;
 import io.github.lijinhong11.mittellib.MittelLib;
 import io.github.lijinhong11.mittellib.configuration.MittelConfig;
 import io.github.lijinhong11.mittellib.message.SyncLanguageManager;
@@ -25,10 +26,11 @@ import org.bstats.bukkit.Metrics;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public class MittelRandomEvents extends JavaPlugin {
-    private final BukkitContext fastStats = new BukkitContext.Factory(this, "c19185b2b36f9b3d06094615d4902726")
+    private final FastStatsContext context = FastStatsBukkit.builder(this)
+            .token("c19185b2b36f9b3d06094615d4902726")
             .errorTrackerService(ErrorTracker.contextAware())
             .metrics(dev.faststats.Metrics.Factory::create)
-            .create();
+            .build();
 
     @Getter
     private static MittelRandomEvents instance;
@@ -96,7 +98,7 @@ public class MittelRandomEvents extends JavaPlugin {
 
         getLogger().info("MittelRandomEvents is enabled!");
 
-        fastStats.ready();
+        context.ready();
         new Metrics(this, 34430);
 
         if (updateChecker) {
@@ -110,7 +112,7 @@ public class MittelRandomEvents extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        fastStats.shutdown();
+        context.shutdown();
 
         if (taskMaker != null) {
             taskMaker.close();

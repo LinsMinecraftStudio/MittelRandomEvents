@@ -29,7 +29,7 @@ dependencies {
     compileOnly("io.github.lijinhong11:MittelLib:1.4.8")
 
     compileOnly("org.bstats:bstats-bukkit:3.2.1")
-    compileOnly("dev.faststats.metrics:bukkit:0.30.2")
+    compileOnly("dev.faststats.metrics:bukkit:0.33.0")
 
     compileOnly("me.clip:placeholderapi:2.12.2")
     compileOnly("io.github.miniplaceholders:miniplaceholders-api:3.2.0")
